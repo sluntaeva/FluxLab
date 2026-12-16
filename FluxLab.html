@@ -6,7 +6,7 @@
 @media print{body,main,#panel,#charts,.paper,.paper article{display:block;background:white;padding:0;border:0;overflow:visible;font-size:10pt}header,aside,nav,button,section,#panel>article,#panel>p{display:none!important}.paper h2{break-after:avoid}.paper article:has(svg),tr,svg{break-inside:avoid}.paper p,.step strong{font-size:10pt}.paper table{font-size:9pt}.paper td,.paper th{padding:4px}.plots{grid-template-columns:1fr 1fr}.paper svg{max-height:85mm}}
 .picker{display:block;font-weight:600}.picker select{display:block;width:100%;margin:5px 0 14px;padding:10px 6px;border:1px solid #aac1ce;border-radius:8px;font:15px "Segoe UI";color:#15374e;background:#f6fafc}#proto{background:#e2f6f1;color:#01594f;padding:10px;border-radius:9px;font-weight:600}aside{min-width:0}.motor{grid-column:1/-1;background:#0c2032;color:white;border:0;padding:16px}.motor canvas{display:block;width:100%}.mtop,.controls,.legend,.readings{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.mtop span,.readings,.motor p{color:#b0c9d9}.mtop h2{margin:0}.legend{justify-content:center;gap:22px;font-size:14px}.controls{margin:15px 0}.controls input{flex:1;min-width:80px;accent-color:#52d7bc}.controls select{padding:7px;border-radius:6px}.controls output{min-width:58px}.readings{padding:13px;background:#19394e;border-radius:10px;font-size:13px}.readings b{font-size:19px}#play{background:#5ce2ce;min-width:76px}nav button:last-child{order:-2;background:#163b54;color:white}nav button:last-child.active{background:#00786f}.motor [hidden]{display:none!important}.motor button[aria-pressed=true]{background:#5ce2ce;color:#0c2032}#space{margin-bottom:14px}#cams button{margin:2px}.shellbuttons,.opacityRow{display:flex;flex-wrap:wrap;gap:8px}.opacityRow{gap:20px;margin:6px 0}.opacityRow label{flex:1;min-width:215px}.opacityRow input{flex:1;min-width:65px;accent-color:#5ce2ce}.opacityRow output{width:44px;text-align:right}.flowBar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-block:1px solid #335065;padding:6px 0;margin:12px 0;font-size:14px}.flowBar label{flex:1;min-width:220px}.flowBar input{flex:1;accent-color:#5ce2ce}.flowBar output{width:46px}.fuelBar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:14px}.fuelBar span{color:#ffcb78;font-size:14px}.thermo{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;background:#153449;padding:12px 16px;border-radius:12px;color:#b4cfdf;font-size:13px;margin-top:12px}.thermo b{font-size:clamp(16px,1.4vw,22px);font-variant-numeric:tabular-nums}.thermo div{min-width:145px}#cyclePlot{width:100%;height:auto}body.labOn{background:#091724}body.labOn>main,body.labOn>header,body:not(.labOn) #lab{display:none!important}
 #lab{background:#091724;color:#e5f3fc;min-height:100vh;padding:0 2vw 16px}
-#lab .lbar,#lab .ltools,#lab .lplay,#lab .lkey{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#lab [hidden]{display:none!important}#lab .scene>.ltools{margin-bottom:8px}#flowInfo{font-size:13px;color:#a6cde2;padding:10px 0}#lab .lbar,#lab .ltools,#lab .lplay,#lab .lkey{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #lab .lbar{padding:12px 0;gap:20px}#leaveLab{margin-left:auto}
 #lab .stage{display:grid;grid-template-columns:minmax(0,1fr) 292px;gap:16px;max-width:1800px;margin:auto}
 #lab .scene,#lab .tune{background:#0e2234;border:1px solid #264256;border-radius:16px;min-width:0;padding:14px}
@@ -20,14 +20,31 @@
 #bench{width:100%;max-height:calc(100vh - 242px);aspect-ratio:1060/650;align-self:center;max-width:calc((100vh - 242px)*1.631);cursor:grab;touch-action:none;margin:auto}
 #crankDiagram{width:100%}#lab details{margin-top:14px;border-color:#38536c}#lab p{color:#b4cfe4}
 @media(max-width:900px){#lab .stage{grid-template-columns:1fr}#lab .lbar span{display:none}#bench{max-width:100%;max-height:none}}
-</style>
+#vscale{display:flex;justify-content:space-between;border-top:7px solid;border-image:linear-gradient(to right,#5297ff 20%,#41daff 20% 40%,#5af889 40% 60%,#ffdb4d 60% 80%,#ff8642 80%) 1;font-size:13px;padding:4px 0}#vkey small{color:#b4cad8}#vkey{margin-bottom:10px}#vtools label{color:#b4cad8;justify-content:flex-start;gap:14px}#vtools input{width:42%;max-width:320px}#vdesc{font-size:15px;color:#acf2df}#lesPanel{font-size:13px;color:#c5e0ed}#numbersLES{color:#69e3cb}#lesPanel input[type=checkbox]{width:20px}#lesPanel label{flex-wrap:wrap}</style>
 <body class="labOn"><div id="lab">
 <div class="lbar"><strong>Flux<em>Lab</em></strong><span>Симулятор двигателя</span><button id="leaveLab">Расчёты и Excel ↗</button></div>
 <div class="stage">
 <div class="scene">
-<div class="ltools"><button id="glassLab">Прозрачный</button><button id="bareLab">Без блока</button><button id="solidLab">В сборе</button><button id="shaftLab">Только вал</button><button id="resetCam" title="Сбросить ракурс">Сбросить вид</button></div>
+<div class="ltools"><button id="solidMode" class="active">Двигатель 3D</button><button id="selectRx">Сжимаемый газ · горение</button><button id="selectLES">Турбулентность 3D · LES</button><button id="vortexMode">Вихри 3D</button><button id="flowMode">Газодинамика 2D</button><select id="flowCyl" aria-label="Цилиндр"></select></div>
+<div id="lesPanel" hidden>
+<div class="ltools"><div id="rxTools" hidden><div class="ltools"><select id="gridRx" aria-label="Сетка горения"><option value="8">8 × 8 × 6 · проба</option><option value="12">12 × 12 × 9</option><option value="16">16 × 16 × 12 · долго</option><option value="24">24 × 24 × 18 · очень долго</option></select>
+<select id="reactRx" aria-label="Химия"><option value="on">С реакцией</option><option value="off">Без реакции</option></select>
+<select id="varRx" aria-label="Поле газа"><option value="0">Температура</option><option value="1">Давление</option><option value="2">Топливо</option><option value="3">CO₂</option></select>
+<button id="fireRx">К зажиганию</button><button id="csvRx">Скачать цикл CSV</button></div>
+<div style="margin:8px 0;border-top:6px solid;border-image:linear-gradient(90deg,#203ed8,#ffeb59,#ff3e14) 1" id="rxLegend"></div>
+Объёмные поля через 2°. Одноступенчатая реакция. Учебный режим. Сходимость по сетке не достигнута. Момент сгорания и пиковое давление ненадёжны. Параметры снимка задайте до расчёта.</div><select id="meshLES" aria-label="Сетка LES"><option value="12">12 × 12 × 8 · проба</option><option value="18" selected>18 × 18 × 12</option><option value="24">24 × 24 × 16</option><option value="36">36 × 36 × 24 · долго</option><option value="48">48 × 48 × 32 · долго</option></select>
+<select id="roundsLES" aria-label="Число циклов"><option value="1">1 цикл</option><option value="2" selected>2 цикла</option><option value="4">4 цикла</option><option value="8">8 циклов</option></select>
+<button id="goLES">Пересчитать</button><button id="abortLES">Отменить</button></div>
+<div class="ltools"><label>Снимок при угле цикла <input type="number" id="capLES" min="0" max="719" value="112" step="1">°</label><button id="saveLES" disabled>Скачать поле VTK</button></div><progress id="progressLES" max="1" value="0" style="width:100%;accent-color:#58dec6"></progress>
+<div id="statusLES" role="status"></div><div id="warningLES" style="color:#ffcb88"></div><div id="numbersLES"></div>
+<label style="justify-content:flex-start"><input type="checkbox" id="showSlice" style="width:20px"><span id="sliceTitle">Срез завихренности</span><input type="range" min="0" max="100" value="50" id="sliceLES" aria-label="Глубина среза"><span id="omegaKey">синий → красный · 0–28 тыс. с⁻¹</span></label>
+</div>
+<div id="vtools" hidden><div class="ltools"><button id="focusV">Один цилиндр</button><button id="tailsV">Длинные следы</button><button id="camV">Сбросить вид</button><button id="topV">Сверху</button><button id="intakeV">Впуск</button></div>
+<label>Закрутка впуска<input id="spinV" type="range" min="-100" max="100" step="5" value="65"><output id="spinText">65 %</output></label></div>
+<div class="ltools" id="flowTools" hidden><select id="fieldMode" aria-label="Поле"><option value="speed">Скорость</option><option value="curl">Завихренность</option><option value="q">Динамическое давление</option></select><button id="meshBtn">Сетка</button><button id="inletShot">Впуск</button><button id="outletShot">Выпуск</button></div>
+<div class="ltools" id="motorTools"><button id="glassLab">Прозрачный</button><button id="bareLab">Без блока</button><button id="solidLab">В сборе</button><button id="shaftLab">Только вал</button><button id="resetCam" title="Сбросить ракурс">Сбросить вид</button></div>
 <canvas id="bench" width="1060" height="650" aria-label="Вращаемая модель работающего двигателя"></canvas>
-<div class="lkey"><span style="color:#76dcff">● Впуск</span><span style="color:#a1ffc2">● Топливо</span><span style="color:#ffb36b">● Выпуск</span><span id="lphase"></span></div>
+<div id="vkey" hidden><div id="vscale"><span>0</span><span>10</span><span>20</span><span>30</span><span>40+ м/с</span></div><div id="vdesc"></div><small>Цвет следа — скорость. Светлая точка показывает направление. Тяните мышью для вращения.</small></div><div id="flowInfo" hidden>Цвет показывает величину по шкале кадра. Стрелки показывают направление скорости. Прицел следует за относительной высотой камеры.</div><div class="lkey" id="motorLegend"><span style="color:#76dcff">● Впуск</span><span style="color:#a1ffc2">● Топливо</span><span style="color:#ffb36b">● Выпуск</span><span id="lphase"></span></div>
 <div class="lplay"><button id="goLab">Пауза</button><input id="scrub" aria-label="Угол вала" type="range" min="0" max="719" value="65"><output id="langle"></output><select id="slowLab" aria-label="Скорость воспроизведения"><option value="50">1 / 50</option><option value="100" selected>1 / 100</option><option value="300">1 / 300</option><option value="800">1 / 800</option></select></div>
 </div>
 <div class="tune">
@@ -39,8 +56,8 @@
 <label>Обороты <output id="revLab"></output><input id="rpmLab" type="range" min="900" max="6000" step="100" value="2600"></label>
 <label>Открытие впуска <output id="airLab"></output><input id="throttleLab" type="range" min="18" max="100" value="85"></label>
 <label>Подача топлива <output id="fuelLab"></output><input id="doseLab" type="range" min="0" max="100" value="90"></label>
-<div class="ltools"><button id="pipesLab">Каналы</button><button id="gasLab">Газовые потоки</button><button id="labTags">Показания</button></div>
-<details><summary>Как работает модель</summary>
+<div class="ltools" id="ductTools"><button id="pipesLab">Каналы</button><button id="gasLab">Газовые потоки</button><button id="labTags">Показания</button></div>
+<details><summary>Как работает модель</summary><p>В режиме сжимаемого газа решаются уравнения сохранения массы, импульса, энергии и переноса компонентов методом конечных объёмов с потоком HLLC. Сетка движется за поршнем. Газ идеальный, γ = 1,31. Теплообмен со стенками отсутствует. Давления коллекторов берутся из 0D. Порты и коэффициенты смешения условны. Подсеточный перенос приближённо учитывается через диффузию с коэффициентом Смагоринского 0,16. Изооктан и н-додекан представлены газообразным топливом. Модельная реакция с кислородом даёт CO₂ и H₂O, азот инертен. Для бензина введён локальный инициатор, для дизеля задаётся подача паров. Кинетика не калибрована, распад продуктов, испарение капель и выбросы не моделируются. Выгорание смеси и температура сильно зависят от сетки. Расчёт предназначен для демонстрации принципа. В таблице CSV углу 0° соответствует конец последнего цикла. Все массы в мг. В VTK доли компонентов массовые.</p><p>В режиме LES рассчитывается один цилиндр. Решатель использует три компоненты скорости на смещённой сетке, перенос относительно поршня, проекцию давления и подсеточную вязкость Смагоринского (Cs = 0,16). Контур цилиндра ступенчатый. Расход через два круглых проёма и средняя плотность поступают из модели 0D. Плотность внутри цилиндра считается однородной. Закрутка задаёт поперечную скорость на входе. После изменения параметров нажмите «Пересчитать». Отображается последний цикл. На срезе цвет показывает модуль завихренности по логарифмической шкале. Невязка характеризует коррекцию расходимости, а не физическую точность. Расчёт учебный, без разрешения пограничного слоя, волн давления, детальной геометрии клапанов и химии горения. Результаты зависят от сетки. Укажите угол снимка до запуска расчёта. В файле VTK для ParaView третья ось направлена от головки к поршню. Отберите ячейки с fluid_mask = 1.</p><p>В режиме «Вихри 3D» частицы переносятся в объёме камеры с учётом хода поршня и расхода через клапаны. Продольное и поперечное вращение заданы упрощёнными пространственными профилями. Знак закрутки задаёт направление. Это учебная модель переноса, а не расчёт турбулентности. Ползунок меняет только 3D-поле. </p><p>Разрез 2D использует расход и среднюю плотность из модели 0D. На сетке из 48 × 32 ячеек решается уравнение для функции тока с переносом завихренности и равномерным объёмным расширением. Клапанные щели условные. Показан второй четырёхтактный цикл с шагом 2°.</p><p>Динамическое давление q = ρv² / 2. Завихренность положительна по часовой стрелке. Положительная скорость поршня направлена вниз. Давление и температура газа усреднены по цилиндру. Модель не учитывает трёхмерную турбулентность и волны давления.</p>
 <p>Тяните мышью для вращения, крутите колесо для масштаба. Нажмите на поршень для выбора цилиндра. Кружки показывают углы кривошипов относительно первой шейки.</p>
 <p>Численная модель 0D. Цилиндры обмениваются газом с общими коллекторами. Расход зависит от перепада давления и открытия клапанов. Учитываются работа поршня, теплообмен и заданный закон выделения теплоты. Частицы показывают направление и относительный расход. Траектории внутри камеры условны.</p>
 <p>После изменения настроек рассчитываются восемь циклов и воспроизводится последний. Обороты заданы. Фазы клапанов и сгорания привязаны к выбранному валу. Масса топлива в балансе газа не учитывается. Это учебные конфигурации, не заводские модели. Расчёты курсовой выполняются отдельно.</p></details>
@@ -496,15 +513,19 @@ function engineViewport(canvas){
  return function render(deg,rig){
  const {r,chosen,orbit,showTelemetry,gasLevel,rodRatio,transBlock,transHead,showFuel,showWheel,showSleeves,showValves,diesel}=rig||courseworkView();
  const frameGas=rig?.table[Math.floor(deg)%720];
- const onlyShaft=rig?.shaft;
+ const onlyShaft=rig?.shaft,focus=rig?.vortex&&rig.focus;
 
  ids.fill(0);part=0;canvas.hits=[];buffer.set(base);depth.fill(-Infinity);
  const D=r.d_C49,R=r.d_C50/(2*D),L=R*rodRatio,N=r.d_C10,V=N===8,banks=V?2:1,count=Math.min(12,N/banks),pitch=V?1.48:1.28,half=count*pitch/2;
  const cy=Math.cos(orbit.yaw),sy=Math.sin(orbit.yaw),cp=Math.cos(orbit.pitch),sp=Math.sin(orbit.pitch);
- const labelSpace=showTelemetry?100:0;const center=(L+R+.2)*.42,scale=orbit.zoom*Math.min(W/(half*2+(V?3.6:2.25)),(H-labelSpace)/(L+R+3.1+half*.39));
+ const labelSpace=showTelemetry?100:0;const center=(L+R+.2)*.42,scale=focus?orbit.zoom*H/(R*2+1.49):orbit.zoom*Math.min(W/(half*2+(V?3.6:2.25)),(H-labelSpace)/(L+R+3.1+half*.39));
  function rotate(x,y,z){let q=z*cy-x*sy;return [x*cy+z*sy,y*cp-q*sp,q*cp+y*sp]}
  function project(p){
  let [x,y,z]=rotate(p[0],p[1]-center,p[2]);
+ if(focus){
+ const bank=chosen>=count?1:0,phi=V?(bank?45:-45)*rad:0,fX=(chosen%count-(count-1)/2)*pitch+(V?(bank?.165:-.165):0);
+ [x,y,z]=rotate(p[0]-fX,p[1]*Math.cos(phi)+p[2]*Math.sin(phi)-L-.32,p[2]*Math.cos(phi)-p[1]*Math.sin(phi))
+ }
  return [W*.5+orbit.dx+scale*x,(H+labelSpace)*.5+orbit.dy-scale*y,z]
  }
  function light(a){
@@ -526,7 +547,7 @@ function engineViewport(canvas){
  function rod(A,B,radius,col,end=radius){let v=add(B,A,-1);tube(A,unit(v),0,Math.hypot(...v),radius,col,end)}
  const phase=rig?rig.phases:N===4?[0,180,540,360]:N===6?[0,480,240,600,120,360]:V?[0,270,450,540,90,360,180,630]:range(count).map(j=>720*j/N);
  for(let j=0;j<count;j++){
- part=0;let x=(j-(count-1)/2)*pitch,crank=(deg-phase[j]-(V?45:0))*rad,o=[x,0,0],normal=[0,Math.cos(crank),Math.sin(crank)],k=add(o,normal,R),gap=V?.37:.24;
+ if(focus&&j!==chosen%count)continue;part=0;let x=(j-(count-1)/2)*pitch,crank=(deg-phase[j]-(V?45:0))*rad,o=[x,0,0],normal=[0,Math.cos(crank),Math.sin(crank)],k=add(o,normal,R),gap=V?.37:.24;
  tube(k,X,-gap,gap,.124,gold);
  for(let sign of [-1,1]){
  let a=add(o,X,sign*gap),b=add(k,X,sign*gap);
@@ -538,7 +559,7 @@ function engineViewport(canvas){
  rod(a,q,.105,dark,.15);tube(q,X,-.078,.078,.195,dark)
  }
  for(let bank=0;bank<banks;bank++){
- if(onlyShaft)continue;part=j+bank*count+1;let idx=j+bank*count,phi=V?(bank?45:-45)*rad:0,u=[0,Math.cos(phi),Math.sin(phi)],dx=V?(bank?.165:-.165):0,root=add(o,X,dx),pin=add(k,X,dx),theta=(deg-phase[idx]+720)%720,st=sliderCrank(theta,R,L),P=add(root,u,st.y),top=L+R+.29+R*2/(r.d_C9-1);
+ if(onlyShaft||(focus&&j+bank*count!==chosen))continue;part=j+bank*count+1;let idx=j+bank*count,phi=V?(bank?45:-45)*rad:0,u=[0,Math.cos(phi),Math.sin(phi)],dx=V?(bank?.165:-.165):0,root=add(o,X,dx),pin=add(k,X,dx),theta=(deg-phase[idx]+720)%720,st=sliderCrank(theta,R,L),P=add(root,u,st.y),top=L+R+.29+R*2/(r.d_C9-1);
  canvas.hits.push({i:idx,a:project(add(root,u,top+.5)),b:project(add(root,u,L-R-.15)),pin:project(P),radius:scale*.53});rod(pin,P,.104,steel,.071);
  tube(pin,X,-.12,.12,.19,silver);
  for(let sign of [-1,1]){let q=add(pin,X,.121*sign);tube(q,X,-.008,.008,.147,gold);tube(q,X,-.012,.012,.102,dark)}
@@ -546,7 +567,7 @@ function engineViewport(canvas){
  tube(P,u,-.243,-.205,.442,steel,.469);
  for(let t of [.045,.115,.185])tube(P,u,t,t+.025,.474,black,.474,false,1);
  tube(P,u,.22,.275,.469,silver,.45,true,1);
- tube(P,u,.275,.279,.398,colors[st.phase],.398,true,1);
+ tube(P,u,.275,.279,.398,rig?.vortex?'#25445a':colors[st.phase],.398,true,1);
  tube(P,X,-.475,.475,.077,steel);tube(P,X,-.48,.48,.052,black);
  if(showSleeves){
  for(let h of [top,L-R-.27])tube(root,u,h,h+.032,.517,'#52989f',.517,false,1);
@@ -565,7 +586,7 @@ function engineViewport(canvas){
  part=0;const O=[0,0,0];
  tube(O,X,half,half+.28,.165,silver);tube(O,X,half+.1,half+.24,.315,black);tube(O,X,half+.24,half+.26,.25,steel);
  tube(O,X,-half-.28,-half,.167,silver);
- if(showWheel){
+ if(showWheel&&!focus){
  tube(O,X,-half-.23,-half-.12,.87,dark,.87,true,1);
  tube(O,X,-half-.245,-half-.1,.88,steel,.88,false,1);
  tube(O,X,-half-.266,-half-.095,.32,gold);
@@ -602,8 +623,8 @@ function engineViewport(canvas){
  }
  }
  }
- const signature=[labelSpace,orbit.yaw,orbit.pitch,orbit.zoom,orbit.dx,orbit.dy,deck,R,N].join('/');
- if(shellCache!==signature){
+ const signature=[focus,chosen,labelSpace,orbit.yaw,orbit.pitch,orbit.zoom,orbit.dx,orbit.dy,deck,R,N].join('/');
+ if(!focus&&shellCache!==signature){
  const framePixels=buffer,frameDepth=depth;
  function surface(points,normal,color){
  const value=light(normal),mat=metal(color),p=points.map(v=>[...project(v),value]);
@@ -708,7 +729,7 @@ function engineViewport(canvas){
  }
  {
  // Draw tracers in engine coordinates, behind the housing and in front of deeper metal.
- if(!onlyShaft&&gasLevel>0)for(let idx=0;idx<count*banks;idx++){
+ if(!rig?.les&&!onlyShaft&&gasLevel>0&&!(focus&&orbit.pitch>1.38))for(let idx=0;idx<count*banks;idx++){if(focus&&idx!==chosen)continue;
  const theta=(deg-phase[idx]+720)%720,st=sliderCrank(theta,R,L);
  if(st.phase!==0&&st.phase!==3)continue;
  const intake=st.phase===0,sign=intake?1:-1,bank=idx>=count?1:0,phi=V?(bank?45:-45)*rad:0;
@@ -740,20 +761,20 @@ function engineViewport(canvas){
  }
  for(let l=0;l<=60;l++){
  let t=l/60,wide=t<.42?(.21+(.42-t)*.58):t<.65?.18:.18+(t-.65)*.78;
- mist(path(t,0,0),wide*(.77+.28*strength),Math.min(27,11*strength)*power,gas)
+ if(!rig?.vortex||t<.62)mist(path(t,0,0),wide*(.77+.28*strength),Math.min(27,11*strength)*power,gas)
  }
  for(let n=0;n<Math.round(43*strength);n++){
  const f=(n*.618034+(rig?frameGas[idx].travel:q*1.7)+idx*.217)%1,seed=n*1.713+idx,spread=.25+.75*((n*37%53)/53);
  for(let k=5;k>=0;k--){
  const dir=rig&&frameGas[idx].flow<0?-1:1;const t=intake?f-k*.006*dir:1-f+k*.006*dir;
- if(t<0||t>1)continue;
+ if(t<0||t>1||(rig?.vortex&&t>.62))continue;
  const opacity=Math.min(1,t*8,(1-t)*10)*power;
  mist(path(t,seed,spread),(.045+.019*strength)*(1-k*.07),opacity*(k?55:96),k?gas:hot)
  }}
  }
  if(!onlyShaft&&showFuel){
  const d=diesel();
- for(let idx=0;idx<count*banks;idx++){
+ for(let idx=0;idx<count*banks;idx++){if(focus&&idx!==chosen)continue;
  const theta=(deg-phase[idx]+720)%720,bank=idx>=count?1:0,phi=V?(bank?45:-45)*rad:0;
  const x=(idx%count-(count-1)/2)*pitch+(V?(bank?.165:-.165):0);
  const up=[0,Math.cos(phi),Math.sin(phi)],side=cross(X,up),center=[x,0,0];
@@ -778,11 +799,67 @@ function engineViewport(canvas){
 }
  
 if(rig&&!onlyShaft&&gasLevel){
- for(let idx=0;idx<phase.length;idx++){
+ for(let idx=0;idx<phase.length;idx++){if(focus&&idx!==chosen)continue;
  const s=frameGas[idx],bank=idx>=count?1:0,phi=V?(bank?45:-45)*rad:0,t=(deg-phase[idx]+720)%720;
  const x=(idx%count-(count-1)/2)*pitch+(V?(bank?.165:-.165):0);
  const up=[0,Math.cos(phi),Math.sin(phi)],side=cross(X,up);
  const gap=deck-sliderCrank(t,R,L).y-.279;
+ if(rig.vortex){
+ const track=rig.tracks[idx],{data,count:np,stride}=track;
+ const colorRamp=[0xffff9752,0xffffda41,0xff89f85a,0xff4ddbff,0xff4286ff];
+ const time=Math.floor(t),frac=t-time;
+if(track.reactive){
+ const {N,K,volume}=track;
+ const cut=rig.slice>=0,layer=Math.round(rig.slice*(N-1)/100),start=Math.floor(time/2)*N*N*K;
+ const order=side[1]*sp+side[2]*cy*cp>=0;
+ for(let l=0;l<(cut?1:N);l++){
+ const j=cut?layer:order?l:N-1-l;
+ for(let k=0;k<K;k++)for(let i=0;i<N;i++){
+ const val=volume[4*(start+k*N*N+j*N+i)+rig.channel];if(!val)continue;
+ const f=(val-1)/254;
+ const rr=Math.round(32+223*Math.min(1,2.1*f)),gg=Math.round(62+175*Math.sin(f*Math.PI)),bb=Math.round(20+196*Math.max(0,1-1.6*f));
+ const point=add(add([x+.94*((i+.5)/N-.5),0,0],up,deck-gap*((k+.5)/K)),side,.94*((j+.5)/N-.5));
+ mist(point,(cut?1.38:1.04)/N,cut?94:Math.min(75,(100+525*f)/N)*Math.min(1,gap*1.6+.12),0xff000000|rr|gg<<8|bb<<16)
+ }}
+ continue
+}
+
+if(rig.les&&rig.slice>=0){
+ const {N,K,volume}=track;
+ const j=Math.round(rig.slice*(N-1)/100),start=Math.floor(time/2)*N*N*K;
+ for(let k=0;k<K;k++)for(let i=0;i<N;i++){
+ const val=volume[start+k*N*N+j*N+i];if(!val)continue;
+ const f=val/255,red=Math.round(255*Math.min(1,2*f)),green=Math.round(216*Math.sin(f*Math.PI)),blue=Math.round(255*Math.min(1,2-2*f));
+ const point=add(add([x+.94*((i+.5)/N-.5),0,0],up,deck-gap*((k+.5)/K)),side,.94*((j+.5)/N-.5));
+ mist(point,1.35/N,90,0xff000000|red|green<<8|blue<<16)
+ }
+ continue
+}
+
+ for(let j=0;j<np;j++){
+ const age=(time+Math.floor(j*180/np))%180;
+ if(data[time*stride+j*4+3]<0||age===0||age>=179)continue;
+ const opacity=Math.min(1,age/12,(179-age)/12);
+ const len=Math.min(age-1,rig.longTrail?46:17);
+ let prev=null;
+ for(let k=len;k>=0;k--){
+ const tt=(time+720-k)%720,b=tt*stride+j*4,e=((tt+1)%720)*stride+j*4;
+ if(data[e+3]<0||data[b+3]<0)continue;const qx=data[b]+frac*(data[e]-data[b]),qy=data[b+1]+frac*(data[e+1]-data[b+1]),qz=data[b+2]+frac*(data[e+2]-data[b+2]);
+ const position=add(add([x+.456*qx,0,0],up,deck-gap*(.025+.95*qy)),side,.456*qz);
+ const shade=colorRamp[Math.min(4,Math.floor(data[b+3]/10))];
+ const strength=opacity*(1-k/(len+1));
+ if(prev){
+ const diff=add(position,prev,-1);
+ const steps=Math.min(6,Math.max(1,Math.ceil(scale*Math.hypot(...diff)/1.8)));
+ for(let l=1;l<=steps;l++)mist(l===steps?position:add(prev,diff,l/steps),.016,63*strength,shade)
+ }
+ if(!k){mist(position,.035,80*opacity,shade);mist(position,.013,95*opacity,0xffedffff)}
+ prev=position
+ }
+ }
+ continue
+}
+
  const density=s.mass/(gap*.785*(D/1000)**3),heat=Math.max(0,Math.min(1,(s.T-370)/1400));
  const cold=[43,165,240],warm=[255,85,23],ch=c=>Math.round(cold[c]*(1-heat)+warm[c]*heat);
  const color=0xff000000|ch(0)|ch(1)<<8|ch(2)<<16;
@@ -1770,6 +1847,533 @@ function gasCycle(cfg){
  return table
 }
 
+// 2D section: uniform dilatation plus streamfunction on a piston-following mesh.
+// Horizontal coordinate runs from intake to exhaust. Positive y points down.
+function flowSection(rig){
+ const {cfg,chosen:id,table,phases}=rig,shift=phases[id],nx=48,ny=32,w=nx+1,n=w*(ny+1);
+ const D=cfg.bore*.001,S=cfg.stroke*.001,A=Math.PI*D*D/4,dx=D/nx,dt=2/(6*cfg.rpm);
+ const arr=()=>new Float64Array(n);
+ const psi=arr(),u=arr(),v=arr(),frames=[],trace=[];
+ let omega=arr(),next=arr(),lastH=S/(cfg.compression-1),peak=0;
+ const idx=t=>(t+shift+720)%720;
+ const h=t=>S/(cfg.compression-1)+sliderCrank(t,S/2,cfg.ratio*S/2).drop;
+ const clip=(x,l,r)=>Math.max(l,Math.min(x,r));
+ function sample(a,x,y){
+ x=clip(x,0,nx-.00001);y=clip(y,0,ny-.00001);
+ const i=Math.floor(x),j=Math.floor(y),k=i+j*w,b=x-i,c=y-j;
+ return (1-c)*((1-b)*a[k]+b*a[k+1])+c*((1-b)*a[k+w]+b*a[k+w+1])
+ }
+ // Two cosine-shaped valve curtains. The discrete integral of each profile is one.
+ const profile=[.28,.72].map(mid=>{
+ const f=range(nx).map(i=>Math.max(0,1-Math.abs((i+.5)/nx-mid)/.153));
+ let sum=f.reduce((a,b)=>a+b);return f.map(x=>x*nx/sum)
+ });
+ for(let step=0;step<720;step++){
+ const t=(step%360)*2,s=table[idx(t)][id],height=h(t),dy=height/ny,rho=s.mass/(A*height);
+ const vp=(h(t+.1)-h(t-.1))*cfg.rpm*30,mdot=(t>=540?-1:1)*s.flow,mean=mdot/(rho*A);
+ const curtain=profile[t<180?0:1];
+ // Semi-Lagrangian advection relative to the moving mesh, with effective diffusion.
+ for(let j=1;j<ny;j++)for(let i=1;i<nx;i++){
+ const k=j*w+i,xx=i-u[k]*dt/dx,yy=j-(v[k]-j/ny*vp)*dt/dy;
+ const adv=yy<0?0:sample(omega,xx,yy);
+ const sx=.00016*dt/(dx*dx),sy=.00016*dt/(dy*dy);
+ next[k]=clip((adv*lastH/height+(omega[k-1]+omega[k+1])*sx+(omega[k-w]+omega[k+w])*sy)/(1+2*(sx+sy))*Math.exp(-dt*38),-45000,45000)
+ }
+ ;[omega,next]=[next,omega];lastH=height;
+ // Vorticity entering with a nonuniform jet.
+ if(mean>0)for(let i=1;i<nx;i++){
+ const shear=mean*(curtain[i]-curtain[i-1])/dx;
+ const f=Math.min(1,mean*dt/dy);
+ omega[w+i]=(1-f)*omega[w+i]+f*shear
+ }
+ psi[0]=0;
+ for(let i=1;i<nx;i++)psi[i]=psi[i-1]-dx*mean*(curtain[i-1]-1);
+ psi[nx]=0;
+ const ax=1/(dx*dx),ay=1/(dy*dy),den=2*(ax+ay);
+ // Solve -Laplacian(psi) = omega. The moving wall and side walls have constant psi.
+ for(let sweep=0;sweep<22;sweep++){
+ for(let j=1;j<ny;j++)for(let k=j*w+1;k<j*w+nx;k++){
+ const target=(ax*(psi[k-1]+psi[k+1])+ay*(psi[k-w]+psi[k+w])+omega[k])/den;
+ psi[k]+=1.76*(target-psi[k])
+ }}
+ let max=0;
+ for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){
+ const k=j*w+i;
+ u[k]=!i||i===nx?0:(psi[k+(j<ny?w:0)]-psi[k-(j?w:0)])/((j&&j<ny?2:1)*dy);
+ v[k]=j===ny?vp:j===0?mean*(curtain[Math.max(0,i-1)]+curtain[Math.min(nx-1,i)])/2:mean+(vp-mean)*j/ny-(psi[k+(i<nx?1:0)]-psi[k-(i?1:0)])/((i&&i<nx?2:1)*dx);
+ max=Math.max(max,Math.hypot(u[k],v[k]))
+ }
+ if(step>=360){
+ frames.push({u:Float32Array.from(u),v:Float32Array.from(v),om:Float32Array.from(omega),max,rho,height,vp,s,t,mdot});
+ trace.push(mdot*1000);peak=Math.max(peak,max)
+ }
+ }
+ return {frames,trace,peak,nx,ny,w,sample,D}
+}
+function showSection(canvas,rig,angle,section,mode,grid,point){
+ const c=canvas.getContext('2d'),{frames,nx,ny,w,D,sample,trace}=section;
+ const t=2*Math.floor(((angle-rig.phases[rig.chosen]+720)%720)/2),f=frames[t/2];
+ const X=70,Y=126,W=525,H=402*f.height/(rig.cfg.stroke*.001*rig.cfg.compression/(rig.cfg.compression-1));
+ const stops=mode==='curl'?[[53,149,255],[22,40,65],[255,134,55]]:[[13,34,68],[20,104,161],[31,208,186],[249,217,89],[250,81,42]];
+ function color(a){
+ let z=Math.min(.99999,Math.max(0,a))*(stops.length-1),i=z|0;
+ return 'rgb('+stops[i].map((x,k)=>Math.round(x+(stops[i+1][k]-x)*(z-i))).join(',')+')'
+ }
+ const scale=mode==='curl'?Math.max(100,Math.round(rig.cfg.rpm*.75)):mode==='q'?Math.max(100,Math.ceil(f.rho*f.max*f.max/200)*100):Math.max(5,Math.ceil(f.max/5)*5);
+ const unit=mode==='curl'?'с⁻¹':mode==='q'?'Па':'м/с';
+ function measure(u,v,o){return mode==='curl'?o:mode==='q'?.5*f.rho*(u*u+v*v):Math.hypot(u,v)}
+ const norm=z=>mode==='curl'?.5+.5*z/scale:z/scale;
+ const box=(x,y,b,h,col)=>{c.fillStyle=col;c.fillRect(x,y,b,h)};
+ function text(s,x,y,size=19,col='#c4daea',align='left'){c.fillStyle=col;c.font='500 '+size+'px "Segoe UI",sans-serif';c.textAlign=align;c.fillText(s,x,y)}
+ function line(x,y,b,h,col,l=1){c.beginPath();c.moveTo(x,y);c.lineTo(b,h);c.lineWidth=l;c.strokeStyle=col;c.stroke()}
+ box(0,0,1060,650,'#0b1c2c');
+ text('ЦИЛИНДР '+(rig.chosen+1)+'   /   '+strokes[Math.floor(t/180)].toUpperCase(),35,37,22,'#eff8ff');
+ text('Разрез · угол цикла '+f.t+'°',35,66,16,'#81a5bf');
+ box(X-13,Y,13,425,'#547087');box(X+W,Y,13,425,'#547087');box(X,Y-10,W,10,'#829db0');
+ const cw=W/nx,ch=H/ny;
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+ const k=j*w+i,mean=a=>(a[k]+a[k+1]+a[k+w]+a[k+w+1])/4;
+ box(X+i*cw,Y+j*ch,cw+.7,ch+.7,color(norm(measure(mean(f.u),mean(f.v),mean(f.om)))))
+ }
+ if(grid){
+ for(let i=0;i<=nx;i++)line(X+i*cw,Y,X+i*cw,Y+H,'#ffffff2a');
+ for(let j=0;j<=ny;j++)line(X,Y+j*ch,X+W,Y+j*ch,'#ffffff2a')
+ }
+ c.save();c.beginPath();c.rect(X,Y,W,H);c.clip();
+ for(let j=2;j<ny;j+=H<110?10:4)for(let i=2;i<nx;i+=3){
+ const k=j*w+i,u=f.u[k],v=f.v[k],speed=Math.hypot(u,v);
+ if(speed<.08)continue;
+ const len=8+17*Math.sqrt(speed/Math.max(.1,f.max)),a=Math.atan2(v*H/f.height,u*W/D);
+ const x=X+i*cw,y=Y+j*ch,dx=Math.cos(a),dy=Math.sin(a),b=x+dx*len*.6,h=y+dy*len*.6;
+ line(x-dx*len*.4,y-dy*len*.4,b,h,'#edffffcd',1.65);
+ for(let d of [-1,1])line(b,h,b-5*dx+d*3*dy,h-5*dy-d*3*dx,'#edffffcd',1.6)
+ }
+ c.restore();
+ for(let i of [0,1]){
+ const x=X+W*(i?.72:.28),col=i?'#ffa464':'#72dfff',lift=(i?t>=540:t<180)?Math.sin(t%180*rad)*Math.min(22,H*.42):0;
+ text(i?'Выпуск':'Впуск',x,101,18,col,'center');box(x-42,Y-10,84,10,'#162b40');
+ line(x,Y-18,x,Y+lift,col,5);line(x-40,Y+lift,x+40,Y+lift,col,6)
+ }
+ const py=Y+H;
+ box(X+4,py,W-8,43,'#627e94');box(X+4,py,W-8,6,'#cbdae4');
+ for(let d of [14,22])box(X+4,py+d,W-8,3,'#334c62');
+ box(X+W/2-19,py+43,38,Math.max(0,397-H),'#506477');
+ const px=X+point.x*W,sy=Y+point.y*H;
+ line(px-8,sy,px+8,sy,'white',2);line(px,sy-8,px,sy+8,'white',2);
+ c.beginPath();c.arc(px,sy,6,0,Math.PI*2);c.strokeStyle='#ffdc61';c.stroke();
+ for(let i=0;i<256;i++)box(X+i*W/256,584,W/256+1,13,color(i/255));
+ text(mode==='curl'?'−'+scale:'0',X,622,17);text(mode==='curl'?'0':fmt(scale/2,1),X+W/2,622,17,'#bdd4ea','center');text(scale+' '+unit,X+W,622,17,'#bdd4ea','right');
+ box(653,24,382,599,'#112a40');
+ const probe=a=>sample(a,point.x*nx,point.y*ny);
+ text(['Скорость газа','Завихренность','Динамическое давление'][['speed','curl','q'].indexOf(mode)],676,62,23,'white');
+ text(fmt(measure(probe(f.u),probe(f.v),probe(f.om)),2)+' '+unit,676,111,35,'#61e5ce');
+ text('В точке прицела · сетка 48 × 32',676,144,17);
+ text('Нажмите в камере для замера',676,168,17);
+ const values=[['Скорость поршня',fmt(f.vp,2)+' м/с'],['Высота камеры',fmt(1000*f.height,1)+' мм'],['Среднее давление',fmt(f.s.p,3)+' МПа'],['Температура',fmt(f.s.T-273.15,0)+' °C']];
+ values.forEach(([n,z],j)=>{text(n,676,211+j*35,18);text(z,1012,211+j*35,19,'#fff','right')});
+ text('Расход через клапаны',676,377,20,'white');text(fmt(f.mdot*1000,1)+' г/с',676,411,26,'#72dfff');
+ const m=Math.max(...trace.map(Math.abs),1);
+ line(678,500,1010,500,'#557288');for(let i=1;i<360;i++)line(678+(i-1)*.92,500-60*trace[i-1]/m,678+i*.92,500-60*trace[i]/m,trace[i]>=0?'#62d5ff':'#ffa464',2);
+ line(678+t*.46,435,678+t*.46,566,'white',1.6);
+ text('0°',678,585,15);text('720°',1010,585,15,'#bdd4ea','right');text('+ в цилиндр     − из цилиндра',678,611,17);
+ return {X,Y,W,H}
+}
+
+// Reduced-order 3D field in piston-following coordinates (x,z in bore radii,
+// y as a fraction of instantaneous height). No normal leakage through the wall.
+// Uniform expansion is absorbed by y. The port mode has divergence -Q.
+// Swirl and transverse roll are divergence-free modes with damped jet forcing.
+function vortexTracks(rig){
+ const {cfg,phases,table}=rig,dt=1/(6*cfg.rpm),radius=cfg.bore*.0005,S=cfg.stroke*.001;
+ const height=t=>S/(cfg.compression-1)+sliderCrank(t,S/2,cfg.ratio*S/2).drop;
+ const count=96,stride=4*count;
+ return phases.map((shift,id)=>{
+ const data=new Float32Array(stride*720),coord=new Float64Array(3*count);
+ let swirl=0,roll=0;
+ const props=range(720).map(t=>{
+ const s=table[(t+shift)%720][id],h=height(t),Q=(t>=540?-1:1)*s.flow/s.mass;
+ const piston=(height(t+0.5)-height(t-0.5))/dt;
+ return {h,Q,piston,jet:Math.min(180,Math.abs(Q*h)/.18)}
+ });
+ for(let cycle=0;cycle<4;cycle++)for(let t=0;t<720;t++){
+ const p=props[t],inward=Math.max(0,p.Q),decay=55+Math.abs(p.Q)*.12;
+ swirl+=(inward*(rig.spin*.43*p.jet/radius-swirl)-decay*swirl)*dt;
+ roll+=(inward*(.48*p.jet/radius-roll)-(decay+17)*roll)*dt;
+ p.spin=swirl;p.roll=roll*Math.min(1,p.h/radius)
+ }
+ let vx,vy,vz;
+ function vector(x,y,z,p,side){
+ const d=1-x*x-z*z,drift=p.Q*.5*d,w=p.spin*(1.32-.64*(1-d)),k=p.roll;
+ vx=drift*(x+side*d)+k*d*(1-2*y)-w*z;
+ vz=drift*z+w*x;
+ vy=p.Q*(1-y)*2*d*(1-side*x)+2*k*x*y*(1-y)
+ }
+ // Each parcel lives 180 crank degrees. Stagger births so the cycle loops cleanly.
+ for(let step=-180;step<720;step++){
+ const t=(step+720)%720,p=props[t],side=t<180?1:-1;
+ for(let j=0;j<count;j++){
+ let age=(t+Math.floor(j*180/count))%180,k=j*3;
+ let x=coord[k],y=coord[k+1],z=coord[k+2];
+ if(age===0){
+ const b=2.399963*j+t*.07,rr=.89*Math.sqrt((j*.6577+.17)%1);
+ x=rr*Math.cos(b);z=rr*Math.sin(b);y=.04+.92*((j*.4173+.13)%1);
+ if(t<180&&j%3===0){x=-.42+.2*Math.cos(b);z=.23*Math.sin(b);y=.012}
+ }
+ if(y<0){if(step>=0)data[t*stride+j*4+3]=-1;continue}
+ vector(x,y,z,p,side);
+ if(step>=0){
+ const i=t*stride+j*4;
+ data[i]=x;data[i+1]=y;data[i+2]=z;
+ data[i+3]=Math.sqrt(radius*radius*(vx*vx+vz*vz)+(p.h*vy+p.piston*y)**2)
+ }
+ vector(x+.5*dt*vx,y+.5*dt*vy,z+.5*dt*vz,p,side);
+ x+=dt*vx;y+=dt*vy;z+=dt*vz;
+ let r2=x*x+z*z;
+ if(r2>.94){const s=Math.sqrt(.94/r2);x*=s;z*=s}
+ coord[k]=x;coord[k+1]=y<0?-1:Math.min(.992,Math.max(.008,y));coord[k+2]=z
+ }}
+ return {data,count,stride}
+ })
+}
+
+function solveVolume({cfg,bc,N,K,spin,cs,cycles,capture=112},progress){
+ // Staggered Cartesian grid. Coordinates x,z cross the bore, y follows the piston.
+ const D=cfg.bore/1000,S=cfg.stroke/1000,R=D/2,dx=D/N,step=1/(6*cfg.rpm),M=N+2,B=M*M,L=B*(K+2);
+ const vec=()=>new Float64Array(L),mask=new Uint8Array(L),idx=(i,j,k)=>i+j*M+k*B;
+ const cols=[],cells=[],dims=[1,M,B],faces=[[],[],[]],ports=[[],[]];
+ const height=t=>{let a=t*Math.PI/180;return S/(cfg.compression-1)+S*.5*(1-Math.cos(a)+cfg.ratio-Math.sqrt(cfg.ratio**2-Math.sin(a)**2))};
+ for(let j=1;j<=N;j++)for(let i=1;i<=N;i++){
+ let x=(i-.5)/N-.5,z=(j-.5)/N-.5,b=i+j*M;
+ if(x*x+z*z>.25)continue;
+ cols.push(b);
+ for(let k=1;k<=K;k++){mask[b+k*B]=1;cells.push(b+k*B)}
+ for(let side=0;side<2;side++){
+ let r=Math.hypot(x+(side?-.222:.222),z);
+ if(r<.193)ports[side].push([b,Math.max(.1,1-(r/.193)**4)])
+ }}
+ for(let l of cells)for(let d=0;d<3;d++)if(mask[l+dims[d]])faces[d].push(l);
+ const weights=ports.map(list=>list.reduce((s,p)=>s+p[1],0));
+ const deg=new Uint8Array(B),cos=new Float64Array(K*K),ev=[];
+ for(let b of cols)deg[b]=mask[b+B-1]+mask[b+B+1]+mask[b+B-M]+mask[b+B+M];
+ for(let m=0;m<K;m++){
+ ev.push(2-2*Math.cos(Math.PI*m/K));
+ for(let k=0;k<K;k++)cos[m*K+k]=Math.sqrt((m?2:1)/K)*Math.cos(Math.PI*m*(k+.5)/K)
+ }
+ const F=[vec(),vec(),vec()],G=[vec(),vec(),vec()],P=vec(),Q=vec(),rhs=vec(),div=vec(),nu=vec(),curl=vec();
+ const coord=vec(),posX=vec(),posZ=vec();
+ for(let l of cells){coord[l]=Math.floor(l/B)-.5;posX[l]=l%M-.5;posZ[l]=Math.floor(l/M)%M-.5}
+ let snapshot=null,maxMach=0,maxResidual=0,steps=0,maxSpeed=0,maxNu=0;
+ function projection(dy,target){
+ // Exact cosine transform along the moving axis, Neumann Helmholtz solves on each disk.
+ const [u,v,w]=F;
+ for(let l of cells)div[l]=(u[l]-u[l-1]+v[l]-v[l-M])/dx+(w[l]-w[l-B])/dy-target;
+ for(let m=0;m<K;m++){
+ let norm=0,off=m*B;
+ for(let b of cols){
+ let value=0;
+ for(let k=0;k<K;k++)value+=cos[m*K+k]*div[b+(k+1)*B];
+ rhs[b+off]=value*dx*dx;norm+=value*value;
+ }
+ const alpha=ev[m]*(dx/dy)**2,relax=Math.min(1.91,2/(1+Math.sqrt(1-(4*Math.cos(Math.PI/N)/(4+alpha))**2)));
+ const limit=Math.max(1e-27,1e-8*norm*dx**4);
+ for(let it=0;it<12*N+60;it++){
+ let error=0;
+ for(let b of cols){
+ const q=b+off;
+ let e=Q[q-1]+Q[q+1]+Q[q-M]+Q[q+M]-rhs[q]-(deg[b]+alpha)*Q[q];
+ Q[q]+=relax*e/(deg[b]+alpha);error+=e*e
+ }
+ if(error<limit)break
+ }
+ }
+ let avg=0;for(let b of cols)avg+=Q[b];avg/=cols.length;
+ for(let b of cols){
+ Q[b]-=avg;
+ for(let k=0;k<K;k++){
+ let value=0;for(let m=0;m<K;m++)value+=cos[m*K+k]*Q[b+m*B];
+ P[b+(k+1)*B]=value
+ }}
+ for(let d=0;d<3;d++){
+ let a=F[d],s=dims[d],h=d===2?dy:dx;
+ for(let l of faces[d])a[l]-=(P[l+s]-P[l])/h
+ }
+ let before=0,after=0;
+ for(let l of cells){
+ const e=(u[l]-u[l-1]+v[l]-v[l-M])/dx+(w[l]-w[l-B])/dy-target;
+ before+=div[l]**2;after+=e*e
+ }
+ maxResidual=Math.max(maxResidual,Math.sqrt(after/Math.max(before,cells.length)))
+ }
+ function sample(a,x,z,y,d){
+ x=Math.max(0,Math.min(N+.9999,x+(d===0?0:.5)));
+ z=Math.max(0,Math.min(N+.9999,z+(d===1?0:.5)));
+ y=Math.max(0,Math.min(K+.9999,y+(d===2?0:.5)));
+ const i=x|0,j=z|0,k=y|0,b=idx(i,j,k);x-=i;z-=j;y-=k;
+ return (1-y)*((1-z)*((1-x)*a[b]+x*a[b+1])+z*((1-x)*a[b+M]+x*a[b+M+1]))+y*((1-z)*((1-x)*a[b+B]+x*a[b+B+1])+z*((1-x)*a[b+B+M]+x*a[b+B+M+1]))
+ }
+ const volume=new Uint8Array(N*N*K*360);const count=140,stride=count*4,data=new Float32Array(stride*720),particles=new Float64Array(3*count),stats=[];
+ const h=rangeLocal(721).map(height);
+ function rangeLocal(n){return Array.from({length:n},(_,i)=>i)}
+ let vmax=0,nt=0;
+ for(let iter=0;iter<720*cycles;iter++){
+ const t=iter%720,s=bc[t],dy=h[t]/K,piston=(h[t+1]-h[t])/step,side=t>=540?1:0;
+ const rho=s.mass/(cols.length*dx*dx*h[t]),volumeFlux=(side?-1:1)*s.flow/rho;
+ const jet=volumeFlux/(dx*dx*weights[side]),target=(piston-volumeFlux/(cols.length*dx*dx))/h[t];
+ const minH=Math.min(dx,dy),nsub=Math.max(1,Math.ceil(step*(Math.max(vmax,Math.abs(jet),Math.abs(piston))/.95/minH+7*nt/minH**2)));
+ if(nsub>150||!Number.isFinite(nsub))throw Error('Шаг неустойчив. Уменьшите обороты или измените сетку.');
+ const dt=step/nsub,sgs=(cs*Math.cbrt(dx*dx*dy))**2,visc=1.81e-5*(s.T/300)**.7/rho;
+ let curl2=0,meanNu=0;
+ for(let sub=0;sub<nsub;sub++){
+ steps++;
+ const [u,v,w]=F;
+ for(let b of cols){w[b]=0;w[b+B*K]=piston}
+ for(let [b,f] of ports[side])w[b]=jet*f;
+ nt=0;curl2=meanNu=0;
+ for(let l of cells){
+ const xx=(u[l]-u[l-1])/dx,zz=(v[l]-v[l-M])/dx,yy=(w[l]-w[l-B])/dy,mean=(xx+zz+yy)/3;
+ const xz=(u[l+M]+u[l+M-1]-u[l-M]-u[l-M-1])/(4*dx),zx=(v[l+1]+v[l+1-M]-v[l-1]-v[l-1-M])/(4*dx);
+ const xy=(u[l+B]+u[l+B-1]-u[l-B]-u[l-B-1])/(4*dy),yx=(w[l+1]+w[l+1-B]-w[l-1]-w[l-1-B])/(4*dx);
+ const zy=(v[l+B]+v[l+B-M]-v[l-B]-v[l-B-M])/(4*dy),yz=(w[l+M]+w[l+M-B]-w[l-M]-w[l-M-B])/(4*dx);
+ const strain=Math.sqrt(2*((xx-mean)**2+(yy-mean)**2+(zz-mean)**2)+(xz+zx)**2+(xy+yx)**2+(zy+yz)**2);
+ nu[l]=visc+sgs*strain;nt=Math.max(nt,nu[l]);meanNu+=sgs*strain;
+ curl[l]=(xz-zx)**2+(xy-yx)**2+(zy-yz)**2;curl2+=curl[l]
+ }
+ for(let d=0;d<3;d++){
+ const a=F[d],b=G[d],dir=dims[d];
+ for(let l of faces[d]){
+ const x=posX[l]+(d===0?.5:0),z=posZ[l]+(d===1?.5:0),y=coord[l]+(d===2?.5:0);
+ const ux=sample(u,x,z,y,0),uz=sample(v,x,z,y,1),uy=sample(w,x,z,y,2)-piston*y/K;
+ const adv=sample(a,x-ux*dt/dx,z-uz*dt/dx,y-uy*dt/dy,d);
+ const nuFace=(nu[l]+nu[l+dir])*.5;
+ let diff=0;
+ for(let k=0;k<3;k++){
+ const e=dims[k],g=k===2?dy:dx,plus=.5*(nu[l+e]+nu[l+dir+e]),minus=.5*(nu[l-e]+nu[l+dir-e]);
+ diff+=((nuFace+(plus||nuFace))*(a[l+e]-a[l])+(nuFace+(minus||nuFace))*(a[l-e]-a[l]))/(2*g*g)
+ }
+ let value=adv+dt*diff;
+ if(d<2&&y<1&&jet>0){
+ const f=(w[l-B]+w[l+dir-B])*.5;
+ if(f>0)value+=(1-Math.exp(-dt*f/dy))*(f*(d===0?(side?-.22:.22):spin*.46)-value)
+ }
+ b[l]=value
+ }}
+ for(let d=0;d<3;d++)for(let l of faces[d])F[d][l]=G[d][l];
+ projection(dy,target);
+ vmax=0;
+ for(let d=0;d<3;d++)for(let l of faces[d])vmax=Math.max(vmax,Math.abs(F[d][l]));
+ if(!Number.isFinite(vmax))throw Error('Расчёт расходится');
+ maxNu=Math.max(maxNu,nt);maxSpeed=Math.max(maxSpeed,vmax);
+ if(iter>=720*(cycles-1)-180)for(let j=0;j<count;j++){
+ let q=3*j,age=(t+Math.floor(j*180/count))%180;
+ if(age===0&&!sub){
+ const a=j*2.39996+.03*t,r=.43*N*Math.sqrt((j*.6759+.13)%1);
+ particles[q]=N/2+r*Math.cos(a);particles[q+1]=N/2+r*Math.sin(a);particles[q+2]=K*(.04+.9*((j*.613+.15)%1));
+ if(t<180&&j%3===0){particles[q]=N*(.278+.12*Math.cos(a));particles[q+1]=N*(.5+.12*Math.sin(a));particles[q+2]=.12}
+ }
+ const x=particles[q],z=particles[q+1],y=particles[q+2],off=t*stride+j*4;
+ if(y<0){if(!sub)data[off+3]=-1;continue}
+ const ax=sample(u,x,z,y,0),az=sample(v,x,z,y,1),ay=sample(w,x,z,y,2);
+ if(!sub){data[off]=2*x/N-1;data[off+1]=y/K;data[off+2]=2*z/N-1;data[off+3]=Math.hypot(ax,az,ay)}
+ let X=x+dt*ax/dx,Z=z+dt*az/dx,Y=y+dt*(ay-y*piston/K)/dy;
+ if((X-N/2)**2+(Z-N/2)**2<(N*.495)**2&&mask[idx(1+Math.floor(X),1+Math.floor(Z),1)]){particles[q]=X;particles[q+1]=Z}
+ particles[q+2]=Math.min(K-.001,Y)
+ }
+ }
+ if(iter>=720*(cycles-1)&&t%2===0)for(let l of cells){const i=(l%M-1)+N*(Math.floor(l/M)%M-1)+N*N*(Math.floor(l/B)-1);volume[t/2*N*N*K+i]=1+Math.min(254,Math.round(Math.log1p(Math.sqrt(curl[l])/100)*45))}
+ if(iter>=720*(cycles-1)){
+ let fastest=0;
+ const record=t===capture;
+ if(record)snapshot={t,dx,dy,values:new Float32Array(N*N*K*5)};
+ for(let l of cells){
+ const x=.5*(F[0][l]+F[0][l-1]),z=.5*(F[1][l]+F[1][l-M]),y=.5*(F[2][l]+F[2][l-B]);
+ fastest=Math.max(fastest,x*x+z*z+y*y);
+ if(record){
+ const k=5*((l%M-1)+N*(Math.floor(l/M)%M-1)+N*N*(Math.floor(l/B)-1));
+ snapshot.values.set([x,z,y,Math.sqrt(curl[l]),nu[l]-visc],k)
+ }
+ }
+ maxMach=Math.max(maxMach,Math.sqrt(fastest/(1.334*287*s.T)))
+ }
+ stats[t]=[Math.sqrt(curl2/cells.length),meanNu/cells.length,vmax];
+ if(iter%18===0)progress((iter+1)/(720*cycles))
+ }
+ return {snapshot,maxMach,volume,N,K,data,count,stride,stats,steps,maxResidual,maxSpeed,maxNu,cells:cells.length}
+}
+
+function reacting3D({cfg,bc,N,K,spin,cycles,capture,chem=true},progress){
+ // Finite volumes on a vertically deforming Cartesian mesh.
+ // rho, 3 momenta, sensible total energy, fuel, O2, CO2, H2O. N2 by difference.
+ const D=cfg.bore*.001,dx=D/N,S=cfg.stroke*.001,g=1.31,gm=g-1,degTime=1/(6*cfg.rpm);
+ const ci=cfg.ci,C=ci?12:8,H=ci?26:18,MW=12*C+H,sto=32*(C+H/4)/MW,co=44*C/MW,water=9*H/MW,LHV=ci?42.5e6:44e6;
+ const rn=8314/28,rf=8314/MW,ro=8314/32,rc=8314/44,rw=8314/18;
+ const yFuel=ci?0:cfg.load/(sto/.232+cfg.load),airO=.232*(1-yFuel),Rin=rn+(rf-rn)*yFuel+(ro-rn)*airO;
+ const ht=t=>{const a=t*Math.PI/180;return S/(cfg.compression-1)+S*.5*(1-Math.cos(a)+cfg.ratio-Math.sqrt(cfg.ratio**2-Math.sin(a)**2))};
+ const mixing=new Float64Array(N*N*K+2);
+ const base=[],map=new Int32Array(N*N*K).fill(-1),v=9;
+ for(let k=0;k<K;k++)for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+ const x=(i+.5)/N-.5,z=(j+.5)/N-.5;
+ if(x*x+z*z>.25)continue;
+ const l=i+N*(j+N*k);map[l]=base.length;base.push({i,j,k,x,z,l})
+ }
+ const n=base.length,L=n*v,U=new Float64Array(L+2*v),du=new Float64Array(L),p=new Float64Array(n+2),c=new Float64Array(n+2),T=new Float64Array(n+2),rhoInv=new Float64Array(n+2);
+ const faces=[],walls=[],piston=[],ports=[[],[]],ign=[],inj=[];
+ const volume=new Uint8Array(N*N*K*360*4),stats=[],mass0=[],E0=[];
+ let snapshot,steps=0,maxMach=0,maxSpeed=0,burn=0,fuelAdded=0,totalIn=0,netEnergy=0,worstM=0,worstE=0;
+ const mixR=b=>rn+((rf-rn)*U[b+5]+(ro-rn)*U[b+6]+(rc-rn)*U[b+7]+(rw-rn)*U[b+8])/U[b];
+ function fill(i,P,temp,f,o,co2,h2o,ax,az,ay){
+ const b=i*v,d=P/(temp*(rn+(rf-rn)*f+(ro-rn)*o+(rc-rn)*co2+(rw-rn)*h2o));
+ U[b]=d;U[b+1]=ax*d;U[b+2]=az*d;U[b+3]=ay*d;U[b+4]=P/gm+d*(ax*ax+az*az+ay*ay)/2;
+ U[b+5]=f*d;U[b+6]=o*d;U[b+7]=co2*d;U[b+8]=h2o*d
+ }
+ for(let a=0;a<n;a++){
+ const {i,j,k,x,z,l}=base[a];
+ fill(a,bc[0].p*1e6,bc[0].T,0,.03,.13,.08,0,0,0);
+ for(let d=0;d<3;d++){
+ const delta=[1,N,N*N][d],q=[i,j,k][d],lim=d===2?K:N;
+ if(q+1<lim&&map[l+delta]>=0)faces.push([a,map[l+delta],d+1,d===2?(k+1)/K:0]);
+ else if(d===2)piston.push(a);
+ else walls.push([a,d+1,1]);
+ if(d===2&&k===0){
+ let side=Math.hypot(x+.222,z)<.204?0:Math.hypot(x-.222,z)<.204?1:-1;
+ if(side<0)walls.push([a,3,-1]);else ports[side].push(a)
+ }else if(d!==2&&(q===0||map[l-delta]<0))walls.push([a,d+1,-1])
+ }
+ if((k+.5)/K<.26&&Math.hypot(x,z)<.24)ign.push(a);
+ if(k<Math.ceil(K*.32)&&Math.hypot(x,z)<.115+.45*(k+.5)/K)inj.push(a)
+ }
+ const kernel=new Float64Array(n);for(let a of ign){const {x,z,k}=base[a];kernel[a]=Math.exp(-((x*x+z*z)/.009+((k+.5)/K)**2/.02))}
+ function primitives(){
+ let max=0;
+ for(let i=0,b=0;i<n+2;i++,b+=v){
+ const inv=rhoInv[i]=1/U[b],vel2=(U[b+1]**2+U[b+2]**2+U[b+3]**2)*inv*inv;
+ p[i]=gm*(U[b+4]-.5*vel2*U[b]);
+ T[i]=p[i]*inv/mixR(b);c[i]=Math.sqrt(g*p[i]*inv);
+ if(!(p[i]>0&&inv>0&&T[i]>0&&T[i]<15000))throw Error('Потеря физического состояния газа. Измените сетку или режим.');
+ if(i<n){let vel=Math.sqrt(vel2);max=Math.max(max,c[i]+vel);maxSpeed=Math.max(maxSpeed,vel);maxMach=Math.max(maxMach,vel/c[i])}
+ }
+ return max
+ }
+ function totals(vol){
+ let m=0,e=0;for(let b=0;b<L;b+=v){m+=U[b];e+=U[b+4]+LHV*U[b+5]}return [m*vol,e*vol]
+ }
+ const initial=totals(dx*dx*ht(0)/K);
+ // HLLC flux relative to a face travelling with velocity grid. Total energy uses absolute work.
+ function flux(i,j,d,grid,areaTime,spacing){
+ const a=i*v,b=j*v,ui=U[a+d]*rhoInv[i]-grid,uj=U[b+d]*rhoInv[j]-grid;
+ const sl=Math.min(ui-c[i],uj-c[j]),sr=Math.max(ui+c[i],uj+c[j]);
+ const l=U[a]*(sl-ui),r=U[b]*(sr-uj);
+ const sm=(p[j]-p[i]+l*ui-r*uj)/(l-r),left=sm>=0;
+ const q=left?i:j,off=q*v,u=left?ui:uj,s=left?sl:sr;
+ const star=left?sl<0:sr>0,coef=star?(s-u)/(s-sm):1;
+ const density=U[off]*coef,un=star?sm:u,pressure=star?p[q]+U[off]*(s-u)*(sm-u):p[q];
+ const mass=density*un;
+ const energy=star?((s-u)*U[off+4]-p[q]*(u+grid)+pressure*(sm+grid))/(s-sm):U[off+4];
+ const diffusion=i<n?.25*(mixing[i]+mixing[j])*(U[a]+U[b])/spacing:0;
+ for(let m=0;m<v;m++){
+ let f=m===0?mass:m===d?mass*(un+grid)+pressure:m===4?energy*un+pressure*(un+grid):mass*U[off+m]*rhoInv[q];
+ if(m&&diffusion)f-=diffusion*(U[b+m]*rhoInv[j]-U[a+m]*rhoInv[i]);
+ const z=f*areaTime;
+ if(i<n)du[a+m]-=z;
+ else if(!m)totalIn+=z;else if(m===4)netEnergy+=z;else if(m===5)netEnergy+=LHV*z;
+ du[b+m]+=z
+ }}
+ const intakeTemp=ci?335:295;
+ let pulse=0;
+ for(let cycle=0;cycle<cycles;cycle++)for(let t=0;t<720;t++){
+ const state=bc[t],h0=ht(t),h1=ht(t+1),speed=(h1-h0)/degTime;
+ const open=Math.sin(Math.PI*((t%180)+.5)/180);
+ const inlet=t<180?.68*open:0,exhaust=t>=540?.68*open:0;
+ fill(n,state.inlet,intakeTemp,yFuel,airO,0,0,0,spin*36,0);
+ fill(n+1,state.outlet,750,0,.04,.12,.08,0,0,0);
+ if(t===342&&ci){
+ let oxygen=0;for(let b=0;b<L;b+=v)oxygen+=U[b+6];
+ pulse=oxygen*dx*dx*h0/K/sto*cfg.load*.65
+ }
+ let elapsed=0,heat=0;
+ while(elapsed<degTime*(1-1e-10)){
+ const wave=primitives(),dy=(h0+speed*elapsed)/K;
+ let diff=0;
+ // Approximate subgrid mixing from the trace-free rate of strain.
+ const factor=(.16*Math.cbrt(dx*dx*dy))**2;
+ for(let a=0;a<n;a++){
+ const {i,j,k,l}=base[a];
+ const xm=i>0&&map[l-1]>=0?map[l-1]:a,xp=i+1<N&&map[l+1]>=0?map[l+1]:a;
+ const zm=j>0&&map[l-N]>=0?map[l-N]:a,zp=j+1<N&&map[l+N]>=0?map[l+N]:a;
+ const ym=k>0?map[l-N*N]:a,yp=k+1<K?map[l+N*N]:a;
+ const xx=(U[xp*v+1]*rhoInv[xp]-U[xm*v+1]*rhoInv[xm])/(2*dx);
+ const zz=(U[zp*v+2]*rhoInv[zp]-U[zm*v+2]*rhoInv[zm])/(2*dx);
+ const yy=(U[yp*v+3]*rhoInv[yp]-U[ym*v+3]*rhoInv[ym])/(2*dy);
+ const xz=(U[xp*v+2]*rhoInv[xp]-U[xm*v+2]*rhoInv[xm]+U[zp*v+1]*rhoInv[zp]-U[zm*v+1]*rhoInv[zm])/(2*dx);
+ const xy=(U[xp*v+3]*rhoInv[xp]-U[xm*v+3]*rhoInv[xm])/(2*dx)+(U[yp*v+1]*rhoInv[yp]-U[ym*v+1]*rhoInv[ym])/(2*dy);
+ const zy=(U[zp*v+3]*rhoInv[zp]-U[zm*v+3]*rhoInv[zm])/(2*dx)+(U[yp*v+2]*rhoInv[yp]-U[ym*v+2]*rhoInv[ym])/(2*dy);
+ const m=(xx+zz+yy)/3;
+ mixing[a]=1.8e-5*rhoInv[a]*(T[a]/300)**.7+factor*Math.sqrt(2*((xx-m)**2+(zz-m)**2+(yy-m)**2)+xz*xz+xy*xy+zy*zy);
+ diff=Math.max(diff,mixing[a])
+ }
+ const dt=Math.min(degTime-elapsed,.56/((wave+Math.abs(speed))*(2/dx+1/dy)+2*diff*(2/dx**2+1/dy**2)));
+ if(!(dt>0)||++steps>2500000)throw Error('Слишком малый шаг интегрирования');
+ const vol=dx*dx*dy,nextVol=dx*dx*(dy+speed*dt/K),sa=dt*dx*(dy+speed*dt/(2*K)),top=dt*dx*dx;
+ du.fill(0);
+ for(let k=0;k<faces.length;k++){
+ const F=faces[k];flux(F[0],F[1],F[2],speed*F[3],F[2]===3?top:sa,F[2]===3?dy:dx)
+ }
+ for(let k=0;k<walls.length;k++){const w=walls[k];du[w[0]*v+w[1]]-=w[2]*p[w[0]]*(w[1]===3?top:sa)}
+ for(let i of piston){
+ const b=i*v,wallP=Math.max(.08*p[i],p[i]+U[b]*c[i]*(U[b+3]*rhoInv[i]-speed));
+ du[b+3]-=wallP*top;du[b+4]-=wallP*top*speed;netEnergy-=wallP*top*speed
+ }
+ for(let side=0;side<2;side++)for(let i of ports[side]){
+ const fraction=side?exhaust:inlet;du[i*v+3]+=p[i]*top*(1-fraction);
+ if(fraction>0)flux(n+side,i,3,0,top*fraction,dy)
+ }
+ if(ci&&t>=342&&t<372){
+ const addMass=pulse*dt/(30*degTime*inj.length),energy=addMass*(rf*470*g/gm+0.5*45**2);
+ for(let i of inj){
+ const b=i*v;du[b]+=addMass;du[b+5]+=addMass;du[b+3]+=addMass*45;du[b+4]+=energy;
+ totalIn+=addMass;netEnergy+=energy+addMass*LHV;fuelAdded+=addMass
+ }}
+ for(let i=0,b=0;i<n;i++,b+=v){
+ for(let m=0;m<v;m++)U[b+m]=(vol*U[b+m]+du[b+m])/nextVol;
+ if(U[b+5]<-1e-9||U[b+6]<-1e-9)throw Error('Отрицательная концентрация');
+ if(!chem||U[b+5]<1e-14||U[b+6]<1e-14)continue;
+ const temp=gm*(U[b+4]-.5*(U[b+1]**2+U[b+2]**2+U[b+3]**2)/U[b])/U[b]/mixR(b);
+ // Illustrative one-step Arrhenius kinetics and a local spark kernel.
+ const ignited=!ci&&t>=345&&t<355&&kernel[i];
+ const rate=(ignited?2e5*kernel[i]:0)+(ci?2.5e8:1.6e8)*Math.exp(-(ci?9800:13900)/(temp))*Math.min(1,U[b+6]/(.18*U[b]));
+ const dm=Math.min(U[b+5],U[b+6]/sto)*(-Math.expm1(-rate*dt));
+ U[b+5]-=dm;U[b+6]-=sto*dm;U[b+7]+=co*dm;U[b+8]+=water*dm;U[b+4]+=LHV*dm;
+ heat+=dm*LHV*nextVol;burn+=dm*nextVol
+ }
+ elapsed+=dt
+ }
+ const vol=dx*dx*h1/K;
+ const [m,e]=totals(vol);
+ worstM=Math.max(worstM,Math.abs(m-initial[0]-totalIn)/Math.max(initial[0],m));
+ worstE=Math.max(worstE,Math.abs(e-initial[1]-netEnergy)/Math.max(initial[1],e));
+ if(cycle===cycles-1){
+ primitives();
+ const angle=(t+1)%720;
+ let sumP=0,sumT=0,peak=0,fuel=0,oxygen=0,carbon=0,steam=0;
+ if(angle===capture)snapshot={t:angle,dx,dy:h1/K,values:new Float32Array(N*N*K*11)};
+ for(let i=0,b=0;i<n;i++,b+=v){
+ const l=base[i].l,inv=rhoInv[i];
+ sumP+=p[i];sumT+=T[i];peak=Math.max(peak,T[i]);fuel+=U[b+5];oxygen+=U[b+6];carbon+=U[b+7];steam+=U[b+8];
+ if(!(angle%2)){
+ const z=(angle/2*N*N*K+l)*4;
+ volume[z]=1+Math.min(254,Math.max(0,Math.round((T[i]-250)*254/3000)));
+ volume[z+1]=1+Math.min(254,Math.max(0,Math.round(Math.log(1+p[i]/50000)*254/6)));
+ volume[z+2]=1+Math.min(254,Math.max(0,Math.round(U[b+5]*inv*254/.1)));
+ volume[z+3]=1+Math.min(254,Math.max(0,Math.round(U[b+7]*inv*254/.2)))
+ }
+ if(angle===capture)snapshot.values.set([U[b+1]*inv,U[b+2]*inv,U[b+3]*inv,p[i],T[i],U[b],U[b+5]*inv,U[b+6]*inv,U[b+7]*inv,U[b+8]*inv,1],11*l)
+ }
+ stats[angle]=[sumP/n/1e6,sumT/n,peak,heat,fuel*vol*1e6,oxygen*vol*1e6,carbon*vol*1e6,steam*vol*1e6,m*1e6]
+ }
+ if(t%6===5)progress((cycle*720+t+1)/(720*cycles))
+ }
+ return {N,K,volume,snapshot,stats,steps,cells:n,maxMach,maxSpeed,worstM,worstE,burn,fuelAdded,reactive:true,data:new Float32Array(0)}
+}
+
 function startBench(){
 const el=$('bench'),drawScene=engineViewport(el),keys=['throwLab','rpmLab','throttleLab','doseLab'];
 const defaults=()=>({yaw:.53,pitch:.23,zoom:1,dx:0,dy:0});
@@ -1779,6 +2383,155 @@ const variantsLab={
 4:[['Плоский · 180°',[0,180,540,360]],['Крестообразный · 90°',[0,270,450,540]]],
 8:[['Крестообразный · 90°',[0,270,450,540,90,360,180,630]],['Плоский · 180°',[0,180,540,360,90,270,630,450]]],
 6:[['Равномерный · 120°',[0,480,240,600,120,360]],['Зеркальный · 120°',[0,240,480,120,600,360]]]};
+let isFlow=false,mesh=false,field=null,bounds=null,probe={x:.29,y:.34};
+let whirl=false,focusV=true,longV=true,spin=.65,tracks=null,cam={yaw:.48,pitch:.23,zoom:1,dx:0,dy:0};
+let chemistryMode=false;
+function downloadRx(text,name){
+ const link=document.createElement('a'),url=URL.createObjectURL(new Blob([text],{type:'application/octet-stream'}));
+ link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),60000)
+}
+function vtkRx(s){
+ const {N,K,snapshot:{t,dx,dy,values}}=s;
+ const lines=['# vtk DataFile Version 3.0','FluxLab reacting gas, local angle '+t+' deg, SI, axis 3 down','ASCII','DATASET STRUCTURED_POINTS','DIMENSIONS '+[N+1,N+1,K+1].join(' '),'ORIGIN '+[-N*dx/2,-N*dx/2,0].join(' '),'SPACING '+[dx,dx,dy].join(' '),'CELL_DATA '+N*N*K,'VECTORS velocity_m_s float'];
+ for(let i=0;i<values.length;i+=11)lines.push(values[i]+' '+values[i+1]+' '+values[i+2]);
+ ['pressure_Pa','temperature_K','density_kg_m3','Y_fuel','Y_O2','Y_CO2','Y_H2O','fluid_mask'].forEach((key,j)=>{
+ lines.push('SCALARS '+key+' float 1','LOOKUP_TABLE default');
+ for(let i=3+j;i<values.length;i+=11)lines.push(values[i])
+ });
+ downloadRx(lines.join('\n')+'\n','FluxLab_Reactor_'+(rig.chosen+1)+'_'+t+'.vtk')
+}
+$('csvRx').onclick=()=>{
+ if(!solution?.reactive)return;
+ let rows=['angle_deg,pressure_MPa,mean_T_K,max_T_K,heat_J_per_deg,fuel_mg,O2_mg,CO2_mg,H2O_mg,total_mg'];
+ solution.stats.forEach((s,t)=>rows.push([t,...s].join(',')));
+ downloadRx(rows.join('\n'),'FluxLab_Cycle_'+(rig.chosen+1)+'.csv')
+};
+$('selectRx').onclick=()=>{changeView(false,true,true,true);if(!solution&&!worker)runLES()};
+$('gridRx').onchange=$('reactRx').onchange=()=>{resetLES();paint()};
+$('varRx').onchange=()=>paint();
+$('fireRx').onclick=()=>snapshot(rig.cfg.ci?370:362);
+function paintRx(){
+ const t=Math.floor((a+720-rig.phases[rig.chosen])%720),channel=+$('varRx').value;
+ const scene={...rig,orbit:cam,vortex:true,focus:true,tracks:rig.phases.map(()=>solution),shaft:false,showTelemetry:false,showFuel:false,gasLevel:solution?100:0,ducts:false,showSleeves:true,showValves:cam.pitch<1.38,transBlock:100,transHead:100,les:true,slice:$('showSlice').checked?+$('sliceLES').value:-1,channel};
+ drawScene(a,scene);
+ $('vscale').hidden=true;$('vdesc').textContent='Цилиндр '+(rig.chosen+1)+' · '+strokes[Math.floor(t/180)]+' · '+t+'° · '+(rig.cfg.ci?'C₁₂H₂₆':'C₈H₁₈')+' · '+(solution?'последний цикл':'нет рассчитанного поля');
+ $('rxLegend').textContent=['250 → 3250 К','0 → 20 МПа · логарифмическая шкала','0 → 10 % массы','0 → 20 % массы'][channel];
+ if(!solution)return;
+ const [P,T,peak,Q,F,O,C,H]=solution.stats[t];
+ $('numbersLES').textContent='Среднее давление '+fmt(P,3)+' МПа · температура '+fmt(T,0)+' К, максимум '+fmt(peak,0)+' К · выделилось '+fmt(Q,3)+' Дж/° · топливо '+fmt(F,2)+' мг · O₂ '+fmt(O,2)+' мг · CO₂ '+fmt(C,2)+' мг · H₂O '+fmt(H,2)+' мг'
+}
+
+let lesMode=false,worker=null,solution=null,runId=0;
+$('saveLES').onclick=()=>{
+ if(!solution)return;if(solution.reactive)return vtkRx(solution);
+ const {N,K,snapshot:{t,dx,dy,values}}=solution;
+ const text=['# vtk DataFile Version 3.0','FluxLab LES cylinder '+(rig.chosen+1)+' local angle '+t+' deg, SI, axis 3 down','ASCII','DATASET STRUCTURED_POINTS','DIMENSIONS '+[N+1,N+1,K+1].join(' '),'ORIGIN '+[-N*dx/2,-N*dx/2,0].join(' '),'SPACING '+[dx,dx,dy].join(' '),'CELL_DATA '+N*N*K,'VECTORS velocity_m_s float'];
+ for(let i=0;i<values.length;i+=5)text.push(values[i]+' '+values[i+1]+' '+values[i+2]);
+ for(let [name,index] of [['vorticity_s_inv',3],['eddy_viscosity_m2_s',4],['fluid_mask',0]]){
+ text.push('SCALARS '+name+' float 1','LOOKUP_TABLE default');
+ for(let i=0;i<values.length;i+=5){
+ const x=(i/5%N+.5)/N-.5,z=(Math.floor(i/5/N)%N+.5)/N-.5;
+ text.push(index?values[i+index]:Number(x*x+z*z<=.25))
+ }}
+ const link=document.createElement('a'),url=URL.createObjectURL(new Blob([text.join('\n')+'\n'],{type:'application/octet-stream'}));
+ link.href=url;link.download='FluxLab_LES_'+(rig.chosen+1)+'_'+t+'.vtk';link.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
+};
+function stopLES(){
+ runId++;if(worker)worker.terminate();worker=null;$('abortLES').hidden=true
+}
+function resetLES(){
+ stopLES();solution=null;$('csvRx').disabled=true;$('saveLES').disabled=true;$('warningLES').textContent='';$('progressLES').value=0;
+ $('statusLES').textContent='Настройки изменились. Запустите расчёт заново.';
+ $('numbersLES').textContent='';$('showSlice').disabled=true
+}
+function runLES(){
+ resetLES();const tag=runId;
+ const id=rig.chosen,cfg=rig.cfg,N=+$(chemistryMode?'gridRx':'meshLES').value,K=chemistryMode?3*N/4:2*N/3,cycles=+$('roundsLES').value;
+ const bc=range(720).map(t=>rig.table[(t+cfg.phases[id])%720][id]);
+ const src=(chemistryMode?reacting3D:solveVolume).toString().replace('function reacting3D','function solveVolume')+'\nonmessage=e=>{try{const result=solveVolume(e.data,p=>postMessage({p}));postMessage({result},[result.data.buffer,result.volume.buffer])}catch(err){postMessage({error:err.message})}}';
+ const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
+ function failure(message){
+ if(tag!==runId)return;
+ stopLES();$('statusLES').textContent='Расчёт остановлен. '+message
+ }
+ try{
+ worker=new Worker(url);
+ worker.onerror=e=>failure(e.message||'Браузер заблокировал фоновый поток. Откройте файл в Chrome или Edge.');
+ worker.onmessage=e=>{
+ if(tag!==runId)return;
+ const {result,p,error}=e.data;
+ if(error)return failure(error);
+ if(!result){$('progressLES').value=p;$('statusLES').textContent='Цилиндр '+(id+1)+' · цикл '+(1+Math.floor(p*cycles))+' из '+cycles+' · '+Math.floor(100*p)+' %';return}
+ solution=result;stopLES();$('saveLES').disabled=false;
+ $('saveLES').textContent='Скачать VTK · '+result.snapshot.t+'°';
+ if(result.reactive){
+ $('csvRx').disabled=false;
+ $('warningLES').textContent='Относительная невязка массы '+result.worstM.toExponential(2)+' · энергии '+result.worstE.toExponential(2)+' · пик M ≈ '+fmt(result.maxMach,2);
+ $('statusLES').textContent=fmt(result.cells)+' ячеек · '+fmt(result.steps)+' шагов · сгорело за весь расчёт '+fmt(result.burn*1e6,2)+' мг';
+ $('progressLES').value=1;
+ }else{
+ $('warningLES').textContent='Макс. число Маха ≈ '+fmt(result.maxMach,2)+(result.maxMach>.3?' · В быстрых струях допущение об однородной плотности снижает точность.':'')+' Сравните результаты на нескольких сетках.';$('progressLES').value=1;
+ $('statusLES').textContent=fmt(result.cells)+' ячеек · '+fmt(result.steps)+' шагов · макс. нормированная невязка проекции '+(100*result.maxResidual).toFixed(3)+' %'+(result.maxResidual>.01?' · высокая невязка':'');
+ }
+ $('showSlice').disabled=false;
+ a=(rig.phases[id]+result.snapshot.t)%720;last=0;paint()
+ };
+ $('abortLES').hidden=false;$('statusLES').textContent='Подготовка объёмной сетки…';
+ const capture=Math.min(719,Math.max(0,Math.round(Number($('capLES').value)||0)));$('capLES').value=capture;
+ worker.postMessage({cfg,bc,N,K,spin,cycles,capture,cs:.16,chem:$('reactRx').value==='on'})
+ }catch(err){failure(err.message)}finally{URL.revokeObjectURL(url)}
+}
+$('goLES').onclick=runLES;$('abortLES').onclick=resetLES;
+$('meshLES').onchange=$('roundsLES').onchange=()=>{resetLES();paint()};
+$('showSlice').onchange=$('sliceLES').oninput=()=>paint();
+$('selectLES').onclick=()=>{changeView(false,true,true);if(!solution&&!worker)runLES()};
+function paintLES(){if(chemistryMode){paintRx();return}
+ const t=Math.floor((a+720-rig.phases[rig.chosen])%720);
+ const scene={...rig,orbit:cam,vortex:true,focus:true,longTrail:longV,tracks:rig.phases.map(()=>solution),shaft:false,showTelemetry:false,showFuel:false,gasLevel:solution?100:0,ducts:false,showSleeves:true,showValves:cam.pitch<1.38,transBlock:100,transHead:100,les:true,slice:$('showSlice').checked?+$('sliceLES').value:-1};
+ drawScene(a,scene);
+ $('vscale').hidden=!!$('showSlice').checked; $('vdesc').textContent='Цилиндр '+(rig.chosen+1)+' · '+strokes[Math.floor(t/180)]+' · '+t+'° · '+(solution?'расчёт LES':'поле ещё не рассчитано');
+ if(solution){
+ const [omega,visc,peak]=solution.stats[t];
+ $('numbersLES').textContent='Завихренность RMS '+fmt(omega,0)+' с⁻¹ · средняя подсеточная вязкость '+visc.toExponential(2)+' м²/с · макс. компонент скорости '+fmt(peak,1)+' м/с'
+ }
+}
+
+function changeView(active,vortex=false,useLES=false,rx=false){
+ if(chemistryMode!==rx){
+ resetLES();chemistryMode=rx;$('capLES').value=rx?370:112;$('roundsLES').value=rx?'1':'2';$('showSlice').checked=false;
+ }
+ $('roundsLES').options[0].disabled=!rx;
+ $('rxTools').hidden=!rx;$('meshLES').hidden=$('omegaKey').hidden=rx;
+ $('sliceTitle').textContent=rx?'Показать срез':'Срез завихренности';
+ $('selectRx').classList.toggle('active',rx);
+ $('tailsV').hidden=rx;
+
+ $('vscale').hidden=false;lesMode=useLES;$('lesPanel').hidden=!useLES;$('focusV').hidden=useLES;
+ $('selectLES').classList.toggle('active',useLES&&!rx);
+ if(!useLES&&worker)resetLES();
+ whirl=vortex;
+ $('vtools').hidden=$('vkey').hidden=!whirl;
+ $('vortexMode').classList.toggle('active',whirl&&!lesMode);
+ isFlow=active;
+ for(const id of ['motorTools','motorLegend','ductTools'])$(id).hidden=active||whirl;
+ for(const id of ['flowTools','flowInfo'])$(id).hidden=!active;
+ $('flowMode').classList.toggle('active',active);$('solidMode').classList.toggle('active',!active&&!whirl);
+ el.style.cursor=active?'crosshair':'grab';paint()
+}
+$('vortexMode').onclick=()=>changeView(false,true);
+ $('focusV').onclick=()=>{focusV=!focusV;cam={yaw:.48,pitch:.23,zoom:1,dx:0,dy:0};paint()};
+ $('tailsV').onclick=()=>{longV=!longV;paint()};
+ $('camV').onclick=()=>{cam={yaw:.48,pitch:.23,zoom:1,dx:0,dy:0};paint()};
+ $('topV').onclick=()=>{cam={yaw:0,pitch:1.55,zoom:focusV||lesMode?1.8:1,dx:0,dy:0};paint()};
+ $('intakeV').onclick=()=>snapshot(118);
+ let spinTimer;
+ $('spinV').oninput=e=>{const val=+e.target.value;$('spinText').textContent=val+' %';clearTimeout(spinTimer);spinTimer=setTimeout(()=>{spin=val/100;tracks=null;resetLES();paint()},70)};
+ $('flowMode').onclick=()=>changeView(true);$('solidMode').onclick=()=>changeView(false);
+$('flowCyl').onchange=e=>{rig.chosen=+e.target.value;resetLES();field=null;paint()};
+$('fieldMode').onchange=()=>paint();
+$('meshBtn').onclick=()=>{mesh=!mesh;$('meshBtn').classList.toggle('active',mesh);paint()};
+function snapshot(t){playing=false;a=(t+rig.phases[rig.chosen])%720;paint()}
+$('inletShot').onclick=()=>snapshot(100);$('outletShot').onclick=()=>snapshot(620);
 function preset(){
  const n=+$('layoutLab').value;
  $('shaftType').innerHTML=variantsLab[n].map(([t],i)=>'<option value="'+i+'">'+t+'</option>').join('');
@@ -1786,19 +2539,31 @@ function preset(){
  $('throwLab').min=n===4?60:95;$('throwLab').max=n===4?105:145;
  $('throwLab').value=n===4?77:n===8?130:125;
  $('rpmLab').max=n===4?6000:3000;$('rpmLab').value=n===4?2600:1900;
- rig.chosen=0;rig.orbit=defaults();build()
+ $('flowCyl').innerHTML=range(n).map(i=>'<option value="'+i+'">Цилиндр '+(i+1)+'</option>').join('');
+rig.chosen=0;rig.orbit=defaults();build()
 }
 function build(){
  const n=+$('layoutLab').value,phases=variantsLab[n][+$('shaftType').value][1];
  const [stroke,rpm,air,dose]=keys.map(k=>+$(k).value),ci=n!==4;
  const cfg={phases,stroke,rpm,throttle:air/100,load:dose/100,ci,bore:n===4?82:n===8?120:110,compression:n===4?10.9:n===8?16.5:15.1,ratio:2*(n===4?138:226)/stroke};
- const table=gasCycle(cfg);
+ resetLES();const table=gasCycle(cfg);field=null;tracks=null;
  Object.assign(rig,{table,cfg,phases,rodRatio:cfg.ratio,diesel:()=>ci,showFuel:dose>0,r:{d_C49:cfg.bore,d_C50:stroke,d_C9:cfg.compression,d_C10:n}});
  $('mmLab').textContent=stroke+' мм';$('revLab').textContent=rpm+' об/мин';$('airLab').textContent=air+' %';$('fuelLab').textContent=dose+' %';
  last=0;paint()
 }
 function paint(){
- drawScene(a,rig);
+ $('flowCyl').value=String(rig.chosen);
+ if(isFlow){
+ if(!field){field=flowSection(rig);last=0}
+ bounds=showSection(el,rig,a,field,$('fieldMode').value,mesh,probe)
+ }else if(lesMode){paintLES()}else if(whirl){
+ if(!tracks){tracks=vortexTracks({...rig,spin});last=0}
+ const scene={...rig,orbit:cam,vortex:true,focus:focusV,longTrail:longV,tracks,shaft:false,showTelemetry:false,showFuel:false,gasLevel:100,ducts:false,showSleeves:true,showValves:cam.pitch<1.38,transBlock:focusV?100:91,transHead:focusV?100:94};
+ drawScene(a,scene);
+ $('focusV').classList.toggle('active',focusV);$('tailsV').classList.toggle('active',longV);
+ const t=(a+720-rig.phases[rig.chosen])%720;
+ $('vdesc').textContent='Цилиндр '+(rig.chosen+1)+' · '+strokes[Math.floor(t/180)]+' · '+Math.round(t)+'° цикла';
+ }else drawScene(a,rig);
  const c=$('crankDiagram').getContext('2d'),n=rig.cfg.ci&&rig.phases.length===8?4:rig.phases.length;
  c.clearRect(0,0,480,102);c.textAlign='center';c.font='20px Segoe UI';
  for(let i=0;i<n;i++){
@@ -1816,7 +2581,7 @@ function paint(){
 }
 function tick(time){
  if(!document.body.classList.contains('labOn'))return;
- if(playing&&!document.hidden){a=(a+(last?Math.min(time-last,180):0)*rig.cfg.rpm*.006/+$('slowLab').value)%720;paint()}
+ if(playing&&!document.hidden&&(!lesMode||solution)){a=(a+(last?Math.min(time-last,180):0)*rig.cfg.rpm*.006/+$('slowLab').value)%720;paint()}
  last=time;raf=requestAnimationFrame(tick)
 }
 $('layoutLab').onchange=preset;$('shaftType').onchange=build;
@@ -1831,14 +2596,17 @@ for(let [id,t] of [['glassLab',86],['solidLab',0],['bareLab',100],['shaftLab',10
  for(let b of ['glassLab','solidLab','bareLab','shaftLab'])$(b).classList.toggle('active',id===b);paint()}
 }
 let held;
-el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);held=[e.clientX,e.clientY,rig.orbit.yaw,rig.orbit.pitch]};
-el.onpointermove=e=>{if(!held)return;rig.orbit.yaw=held[2]+(e.clientX-held[0])*.009;rig.orbit.pitch=Math.max(-1.54,Math.min(1.54,held[3]+(e.clientY-held[1])*.009));paint()};
+el.onpointerdown=e=>{
+ if(isFlow){const b=el.getBoundingClientRect(),x=((e.clientX-b.left)*el.width/b.width-bounds.X)/bounds.W,y=((e.clientY-b.top)*el.height/b.height-bounds.Y)/bounds.H;
+ if(x>=0&&x<=1&&y>=0&&y<=1){probe={x,y};paint()}return}
+ const camera=whirl?cam:rig.orbit;el.setPointerCapture(e.pointerId);held=[e.clientX,e.clientY,camera.yaw,camera.pitch]};
+el.onpointermove=e=>{if(!held)return;const camera=whirl?cam:rig.orbit;camera.yaw=held[2]+(e.clientX-held[0])*.009;camera.pitch=Math.max(-1.54,Math.min(1.54,held[3]+(e.clientY-held[1])*.009));paint()};
 el.onpointerup=e=>{if(held&&Math.hypot(e.clientX-held[0],e.clientY-held[1])<5){
- const b=el.getBoundingClientRect(),i=el.pickPart((e.clientX-b.left)*el.width/b.width,(e.clientY-b.top)*el.height/b.height);if(i>=0){rig.chosen=i;paint()}}
+ const b=el.getBoundingClientRect(),i=el.pickPart((e.clientX-b.left)*el.width/b.width,(e.clientY-b.top)*el.height/b.height);if(i>=0){rig.chosen=i;resetLES();field=null;paint()}}
  held=null};
 el.onpointercancel=el.onlostpointercapture=()=>held=null;
-el.onwheel=e=>{e.preventDefault();rig.orbit.zoom=Math.min(3,Math.max(.45,rig.orbit.zoom*Math.exp(-e.deltaY*.001)));paint()};
-$('leaveLab').onclick=()=>{document.body.classList.remove('labOn');cancelAnimationFrame(raf);if(tab===5)draw();window.scrollTo(0,0)};
+el.onwheel=e=>{if(isFlow)return;e.preventDefault();const camera=whirl?cam:rig.orbit;camera.zoom=Math.min(3,Math.max(.45,camera.zoom*Math.exp(-e.deltaY*.001)));paint()};
+$('leaveLab').onclick=()=>{if(worker)resetLES();document.body.classList.remove('labOn');cancelAnimationFrame(raf);if(tab===5)draw();window.scrollTo(0,0)};
 $('enterLab').onclick=()=>{document.body.classList.add('labOn');cancelAnimationFrame(motorFrame);cancelAnimationFrame(raf);last=0;raf=requestAnimationFrame(tick);window.scrollTo(0,0)};
 preset();$('glassLab').onclick();raf=requestAnimationFrame(tick)
 }
