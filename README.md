@@ -175,3 +175,42 @@ calculate and export the plot as PNG. The interface is in English. Computation r
 Install dependencies using the existing environment if needed:
 `.\.venv\Scripts\python.exe -m pip install -r requirements.txt`.
 See [GUI usage and scope](docs/gui.md). Existing CLI examples remain available.
+
+## Navier-Stokes in the desktop interface
+
+Select **2D Navier-Stokes vortex** in the calculation menu. Set square side,
+cells per side, kinematic viscosity, initial velocity amplitude and end time.
+The existing conservative periodic solver integrates a Taylor-Green vortex.
+The GUI displays speed, streamlines and zero-mean step-average pressure.
+Status reports velocity error, pressure error against a midpoint reference,
+and discrete divergence. Density is fixed to 1 kg/m^3 for this benchmark.
+The time step is chosen conservatively; runs over 20000 steps are rejected.
+Stop and PNG export work as for other modes. These periodic vortex results
+do not represent flow around arbitrary geometry or a wall-bounded flow.
+
+## Saving and opening projects
+
+Use **Save project** to write the selected calculation and all current form
+parameters to UTF-8 JSON, then **Open project** to restore them. Loading does
+not run a calculation automatically; press Calculate. Computed fields and
+plots are not stored. Invalid files leave the current form intact.
+Project controls are disabled during calculations. Canceling a file dialog
+has no effect. The format is FluxLabProject version 1, with exact parameter
+keys, finite numeric values, GUI ranges and at most six decimal places.
+Unknown versions and calculation types are rejected, as are duplicate JSON
+keys and files larger than 1 MB. Saves atomically replace the target after
+validation and writing, protecting an existing project against partial writes.
+
+## Boundaries, progress, CSV and cavity flow
+
+The thermal modes now accept Temperature, Outward heat flux or Insulated
+on each side. At least one temperature boundary is required. Boundary
+choices are saved in version 2 projects; legacy version 1 projects load with
+temperature boundaries. The GUI has live step/time progress and a
+**Convergence / diagnostics** tab. Direct solves show one final balance
+residual; transient flows show velocity-change rate and continuity error.
+**Export results CSV** saves cell coordinates and temperatures or velocities
+and zero-mean step-average pressure. **Lid-driven cavity** adds nonlinear
+flow with a moving lid and three no-slip walls.
+See [workflow and units](docs/gui_workflows.md) and
+[cavity method and Ghia benchmark](docs/cavity2d.md).

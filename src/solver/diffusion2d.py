@@ -8,6 +8,7 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.linalg import spsolve
 
 from src.mesh.mesh2d import Mesh2D
+from src.solver.heat1d import HeatFluxBC, TemperatureBC
 
 
 def _field(value: ArrayLike, shape: tuple[int, ...], name: str) -> NDArray[np.float64]:
@@ -22,11 +23,11 @@ def _field(value: ArrayLike, shape: tuple[int, ...], name: str) -> NDArray[np.fl
     return result
 
 
-def solve_diffusion2d(
+def solve_diffusion2d_bc(
     mesh: Mesh2D, diffusivity: float, left: ArrayLike, right: ArrayLike,
     bottom: ArrayLike, top: ArrayLike, source: ArrayLike = 0.0,
 ) -> NDArray[np.float64]:
-    """Return cell-centered phi with prescribed face values on four sides.
+    """Return phi with TemperatureBC or outward HeatFluxBC on each side.
 
     Left/right arrays have shape (ny,), bottom/top (nx,), and source
     (ny,nx). Each may instead be scalar. Source is per unit volume;
@@ -40,8 +41,14 @@ def solve_diffusion2d(
     if not np.isfinite(diffusivity) or diffusivity <= 0:
         raise ValueError("diffusivity must be positive and finite")
     nx, ny = mesh.nx, mesh.ny
-    sides = (_field(left, (ny,), "left"), _field(right, (ny,), "right"),
-             _field(bottom, (nx,), "bottom"), _field(top, (nx,), "top"))
+    boundaries = (left, right, bottom, top)
+    if any(not isinstance(bc, (TemperatureBC, HeatFluxBC)) for bc in boundaries):
+        raise TypeError("Every side must be TemperatureBC or HeatFluxBC")
+    if not any(isinstance(bc, TemperatureBC) for bc in boundaries):
+        raise ValueError("At least one prescribed temperature is required for a unique solution")
+    sides = tuple(_field(bc.value, shape, name) for bc, shape, name in zip(
+        boundaries, ((ny,), (ny,), (nx,), (nx,)),
+        ("left", "right", "bottom", "top"), strict=True))
     rhs = (_field(source, (ny, nx), "source")*mesh.cell_volume).ravel().copy()
     gx = diffusivity*mesh.dy/mesh.dx
     gy = diffusivity*mesh.dx/mesh.dy
@@ -52,22 +59,34 @@ def solve_diffusion2d(
         for i in range(nx):
             index = j*nx+i
             diagonal = 0.0
-            for inside, neighbor, g, boundary in (
+            for side, (inside, neighbor, g, boundary) in enumerate((
                 (i > 0, index-1, gx, sides[0][j]),
                 (i < nx-1, index+1, gx, sides[1][j]),
                 (j > 0, index-nx, gy, sides[2][i]),
                 (j < ny-1, index+nx, gy, sides[3][i]),
-            ):
+            )):
                 if inside:
                     diagonal += g
                     rows.append(index)
                     cols.append(neighbor)
                     data.append(-g)
-                else:
+                elif isinstance(boundaries[side], TemperatureBC):
                     diagonal += 2*g
                     rhs[index] += 2*g*boundary
+                else:
+                    area = mesh.dy if side < 2 else mesh.dx
+                    rhs[index] -= boundary*area
             rows.append(index)
             cols.append(index)
             data.append(diagonal)
     matrix = coo_matrix((data, (rows, cols)), shape=(nx*ny, nx*ny)).tocsr()
     return np.asarray(spsolve(matrix, rhs)).reshape(ny, nx)
+
+
+def solve_diffusion2d(
+    mesh: Mesh2D, diffusivity: float, left: ArrayLike, right: ArrayLike,
+    bottom: ArrayLike, top: ArrayLike, source: ArrayLike = 0.0,
+) -> NDArray[np.float64]:
+    """Compatibility wrapper for prescribed scalar values on all sides."""
+    return solve_diffusion2d_bc(mesh, diffusivity, TemperatureBC(left), TemperatureBC(right),
+                                TemperatureBC(bottom), TemperatureBC(top), source)
