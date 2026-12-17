@@ -27,7 +27,7 @@
 <div id="engineStatus" role="status" style="padding:8px;color:#8df2de"></div><div id="systemMetrics" style="padding:8px;color:#dbebf6"></div>
 <div class="stage">
 <div class="scene">
-<div class="ltools"><button id="solidMode" class="active">Двигатель 3D</button><button id="selectRx">Сжимаемый газ · горение</button><button id="selectLES">Турбулентность 3D · LES</button><button id="vortexMode">Вихри 3D</button><button id="flowMode">Газодинамика 2D</button><select id="flowCyl" aria-label="Цилиндр"></select></div>
+<div class="ltools"><button id="solidMode" class="active">Двигатель 3D</button><button id="insideMode">Внутри цилиндра</button><button id="selectRx">Сжимаемый газ · горение</button><button id="selectLES">Турбулентность 3D · LES</button><button id="vortexMode">Вихри 3D</button><button id="flowMode">Газодинамика 2D</button><select id="flowCyl" aria-label="Цилиндр"></select></div>
 <div id="lesPanel" hidden>
 <div class="ltools"><div id="rxTools" hidden><div class="ltools"><select id="gridRx" aria-label="Сетка горения"><option value="8">8 × 8 × 6 · проба</option><option value="12">12 × 12 × 9</option><option value="16">16 × 16 × 12 · долго</option><option value="24">24 × 24 × 18 · очень долго</option></select>
 <select id="reactRx" aria-label="Химия"><option value="on">С реакцией</option><option value="off">Без реакции</option></select>
@@ -45,6 +45,9 @@
 <label>Закрутка впуска<input id="spinV" type="range" min="-100" max="100" step="5" value="65"><output id="spinText">65 %</output></label></div>
 <div class="ltools" id="flowTools" hidden><select id="fieldMode" aria-label="Поле"><option value="speed">Скорость</option><option value="curl">Завихренность</option><option value="q">Динамическое давление</option></select><button id="meshBtn">Сетка</button><button id="inletShot">Впуск</button><button id="outletShot">Выпуск</button></div>
 <div class="ltools" id="motorTools"><button id="glassLab">Прозрачный</button><button id="bareLab">Без блока</button><button id="solidLab">В сборе</button><button id="shaftLab">Только вал</button><button id="resetCam" title="Сбросить ракурс">Сбросить вид</button></div>
+<div id="insideTools" hidden>
+<div class="ltools"><button data-angle="95">Впуск</button><button data-angle="300">Сжатие</button><button data-angle="380">Горение</button><button data-angle="452">Расширение</button><button data-angle="620">Выпуск</button><button id="insideReset">Сбросить вид</button></div>
+<p>Выберите фазу для остановки. Тяните модель мышью, колесом меняйте масштаб. Показания усреднены по цилиндру. Частицы и пламя показаны схематично.</p></div>
 <canvas id="bench" width="1060" height="650" aria-label="Вращаемая модель работающего двигателя"></canvas>
 <div id="vkey" hidden><div id="vscale"><span>0</span><span>10</span><span>20</span><span>30</span><span>40+ м/с</span></div><div id="vdesc"></div><small>Цвет следа — скорость. Светлая точка показывает направление. Тяните мышью для вращения.</small></div><div id="flowInfo" hidden>Цвет показывает величину по шкале кадра. Стрелки показывают направление скорости. Прицел следует за относительной высотой камеры.</div><div class="lkey" id="motorLegend"><span style="color:#76dcff">● Впуск</span><span style="color:#a1ffc2">● Топливо</span><span style="color:#ffb36b">● Выпуск</span><span id="lphase"></span></div>
 <div class="lplay"><button id="goLab">Пауза</button><input id="scrub" aria-label="Угол вала" type="range" min="0" max="719" value="65"><output id="langle"></output><select id="slowLab" aria-label="Скорость воспроизведения"><option value="50">1 / 50</option><option value="100" selected>1 / 100</option><option value="300">1 / 300</option><option value="800">1 / 800</option></select></div>
@@ -572,7 +575,7 @@ function engineViewport(canvas){
  rig=rig||courseworkView();
  const {r,chosen,orbit,showTelemetry,gasLevel,rodRatio,transBlock,transHead,showFuel,showWheel,showSleeves,showValves,diesel}=rig||courseworkView();
  const frameGas=rig?.table[Math.floor(deg)%720];
- const onlyShaft=rig?.shaft,focus=rig?.vortex&&rig.focus;
+ const onlyShaft=rig?.shaft,focus=rig.focus;
 
  ids.fill(0);part=0;canvas.hits=[];buffer.set(base);depth.fill(-Infinity);
  const D=r.d_C49,R=r.d_C50/(2*D),L=R*rodRatio,N=r.d_C10,V=N===8,banks=V?2:1,count=Math.min(12,N/banks),pitch=V?1.48:1.28,half=count*pitch/2;
@@ -2423,6 +2426,7 @@ function startBench(){
 const el=$('bench'),drawScene=engineViewport(el),keys=['throwLab','rpmLab','throttleLab','doseLab','boreLab','compressionLab','ratioLab'];
 const defaults=()=>({yaw:.53,pitch:.23,zoom:1,dx:0,dy:0});
 const rig={orbit:defaults(),showTelemetry:false,showValves:true,showSleeves:true,showWheel:true,showFuel:true,chosen:0,transBlock:86,transHead:90,gasLevel:145,shaft:false,ducts:true};
+let inside=false,insideCam={...defaults(),yaw:.14,pitch:.10,zoom:.88};
 let playing=true,a=65,raf,last=0,recalc=0;
 const variantsLab={
 4:[['Плоский · 180°',[0,180,540,360]],['Крестообразный · 90°',[0,270,450,540]]],
@@ -2541,7 +2545,10 @@ function paintLES(){if(chemistryMode){paintRx();return}
  }
 }
 
-function changeView(active,vortex=false,useLES=false,rx=false){
+function changeView(active,vortex=false,useLES=false,rx=false,inspect=false){
+ inside=inspect;
+ $('insideTools').hidden=!inside;
+ $('insideMode').classList.toggle('active',inside);
  if(chemistryMode!==rx){
  resetLES();chemistryMode=rx;$('capLES').value=rx?370:112;$('roundsLES').value=rx?'1':'2';$('showSlice').checked=false;
  }
@@ -2558,10 +2565,38 @@ function changeView(active,vortex=false,useLES=false,rx=false){
  $('vtools').hidden=$('vkey').hidden=!whirl;
  $('vortexMode').classList.toggle('active',whirl&&!lesMode);
  isFlow=active;
- for(const id of ['motorTools','motorLegend','ductTools'])$(id).hidden=active||whirl;
+ for(const id of ['motorTools','motorLegend','ductTools'])$(id).hidden=active||whirl||inside;
  for(const id of ['flowTools','flowInfo'])$(id).hidden=!active;
- $('flowMode').classList.toggle('active',active);$('solidMode').classList.toggle('active',!active&&!whirl);
+ $('flowMode').classList.toggle('active',active);$('solidMode').classList.toggle('active',!active&&!whirl&&!inside);
  el.style.cursor=active?'crosshair':'grab';paint()
+}
+$('insideMode').onclick=()=>changeView(false,false,false,false,true);
+$('insideReset').onclick=()=>{insideCam={...defaults(),yaw:.14,pitch:.10,zoom:.88};paint()};
+for(const b of $('insideTools').querySelectorAll('[data-angle]'))b.onclick=()=>snapshot(+b.dataset.angle);
+function inspectCylinder(){
+ drawScene(a,{...rig,focus:true,orbit:insideCam,shaft:false,ducts:false,showValves:true,showSleeves:true,showTelemetry:false,transBlock:100,transHead:100,gasLevel:145});
+ const c=el.getContext('2d'),i=rig.chosen,t=Math.floor((a+720-rig.phases[i])%720),s=rig.table[Math.floor(a)%720][i],k=Math.floor(t/180);
+ const lift=Math.sin(t%180*rad)>0.001;
+ const burning=s.heat>0.001;
+ const rows=[
+ ['Давление',fmt(s.p,3)+' МПа'],['Температура',fmt(s.T,0)+' К'],
+ ['Объём',fmt(cycleVolume(rig.cfg,t)*1e6,1)+' см³'],
+ ['От ВМТ',fmt(sliderCrank(t,rig.cfg.stroke/2,rig.cfg.stroke*rig.cfg.ratio/2).drop,1)+' мм'],
+ ['Масса газа',fmt(s.mass*1e6,1)+' мг'],
+ ['Тепловыделение',fmt(s.heat,2)+' Дж/°']];
+ c.save();
+ function box(x,y,w,h){c.fillStyle='#081b2cf2';c.beginPath();c.roundRect(x,y,w,h,14);c.fill();c.strokeStyle='#35556a';c.stroke()}
+ function label(x,y,str,color='#dfefff',font='18px Segoe UI'){c.fillStyle=color;c.font=font;c.fillText(str,x,y)}
+ box(14,14,235,442);
+ label(30,46,'Цилиндр '+(i+1)+'   ·   '+t+'°','#9fc3da');
+ label(30,80,strokes[k],colors[k],'bold 24px Segoe UI');
+ rows.forEach(([name,value],j)=>{label(30,115+j*56,name,'#9fc3da','16px Segoe UI');label(30,140+j*56,value,'#fff','600 21px Segoe UI')});
+ box(810,14,236,172);
+ label(825,46,'Впуск   '+(k===0&&lift?'открыт':'закрыт'),'#76dcff');
+ label(825,78,'Выпуск   '+(k===3&&lift?'открыт':'закрыт'),'#ffb36b');
+ label(825,114,burning?'Идёт горение':!rig.cfg.load?'Топливо отключено':'Нет горения',burning?'#ffcd70':'#bcd5e4');
+ label(825,151,'Поток  '+fmt(s.flow*1000,1)+' г/с','#a1ffc2');
+ c.restore();
 }
 $('vortexMode').onclick=()=>changeView(false,true);
  $('focusV').onclick=()=>{focusV=!focusV;cam={yaw:.48,pitch:.23,zoom:1,dx:0,dy:0};paint()};
@@ -2629,7 +2664,7 @@ function paint(){
  $('focusV').classList.toggle('active',focusV);$('tailsV').classList.toggle('active',longV);
  const t=(a+720-rig.phases[rig.chosen])%720;
  $('vdesc').textContent='Цилиндр '+(rig.chosen+1)+' · '+strokes[Math.floor(t/180)]+' · '+Math.round(t)+'° цикла';
- }else drawScene(a,rig);
+ }else if(inside)inspectCylinder();else drawScene(a,rig);
  const c=$('crankDiagram').getContext('2d'),n=rig.cfg.ci&&rig.phases.length===8?4:rig.phases.length;
  c.clearRect(0,0,480,102);c.textAlign='center';c.font='20px Segoe UI';
  for(let i=0;i<n;i++){
@@ -2665,13 +2700,13 @@ let held;
 el.onpointerdown=e=>{
  if(isFlow){const b=el.getBoundingClientRect(),x=((e.clientX-b.left)*el.width/b.width-bounds.X)/bounds.W,y=((e.clientY-b.top)*el.height/b.height-bounds.Y)/bounds.H;
  if(x>=0&&x<=1&&y>=0&&y<=1){probe={x,y};paint()}return}
- const camera=whirl?cam:rig.orbit;el.setPointerCapture(e.pointerId);held=[e.clientX,e.clientY,camera.yaw,camera.pitch]};
-el.onpointermove=e=>{if(!held)return;const camera=whirl?cam:rig.orbit;camera.yaw=held[2]+(e.clientX-held[0])*.009;camera.pitch=Math.max(-1.54,Math.min(1.54,held[3]+(e.clientY-held[1])*.009));paint()};
+ const camera=inside?insideCam:whirl?cam:rig.orbit;el.setPointerCapture(e.pointerId);held=[e.clientX,e.clientY,camera.yaw,camera.pitch]};
+el.onpointermove=e=>{if(!held)return;const camera=inside?insideCam:whirl?cam:rig.orbit;camera.yaw=held[2]+(e.clientX-held[0])*.009;camera.pitch=Math.max(-1.54,Math.min(1.54,held[3]+(e.clientY-held[1])*.009));paint()};
 el.onpointerup=e=>{if(held&&Math.hypot(e.clientX-held[0],e.clientY-held[1])<5){
  const b=el.getBoundingClientRect(),i=el.pickPart((e.clientX-b.left)*el.width/b.width,(e.clientY-b.top)*el.height/b.height);if(i>=0){rig.chosen=chosen=engineSystem.selected=i;resetLES();field=null;tracks=null;paint()}}
  held=null};
 el.onpointercancel=el.onlostpointercapture=()=>held=null;
-el.onwheel=e=>{if(isFlow)return;e.preventDefault();const camera=whirl?cam:rig.orbit;camera.zoom=Math.min(3,Math.max(.45,camera.zoom*Math.exp(-e.deltaY*.001)));paint()};
+el.onwheel=e=>{if(isFlow)return;e.preventDefault();const camera=inside?insideCam:whirl?cam:rig.orbit;camera.zoom=Math.min(3,Math.max(.45,camera.zoom*Math.exp(-e.deltaY*.001)));paint()};
 $('leaveLab').onclick=()=>{if(recalc)build();angle=a;if(worker)resetLES();document.body.classList.remove('labOn');cancelAnimationFrame(raf);draw();window.scrollTo(0,0)};
 $('enterLab').onclick=()=>{if($('panel').hidden){update();if($('panel').hidden)return}rig.chosen=chosen=engineSystem.selected;a=angle;paint();document.body.classList.add('labOn');cancelAnimationFrame(motorFrame);cancelAnimationFrame(raf);last=0;raf=requestAnimationFrame(tick);window.scrollTo(0,0)};
 syncEngine();$('glassLab').onclick();raf=requestAnimationFrame(tick)
