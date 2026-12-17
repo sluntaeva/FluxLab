@@ -15,6 +15,7 @@
 #lab button:hover{background:#28516a}#lab button.active,#lab #goLab{background:#58dec6;color:#102637;border-color:transparent}
 #lab .tune label{display:block;color:#abc6da;margin:15px 0;font-size:14px}#lab output{color:#8df2de;float:right;font-weight:600}
 #lab .tune select,#lab .tune input{display:block;width:100%;margin-top:5px}
+#lab input[type=number]{background:#163449;color:#e5f3fc;border:1px solid #37566e;border-radius:7px;padding:7px;font:inherit}
 #lab input{accent-color:#59dfc8;padding:0}#lab .lplay input{flex:1;min-width:80px}#lab .lplay output{width:45px}
 #lab .lkey{font-size:13px;gap:15px;padding:10px 0}#lphase{margin-left:auto}
 #bench{width:100%;max-height:calc(100vh - 242px);aspect-ratio:1060/650;align-self:center;max-width:calc((100vh - 242px)*1.631);cursor:grab;touch-action:none;margin:auto}
@@ -23,6 +24,7 @@
 #vscale{display:flex;justify-content:space-between;border-top:7px solid;border-image:linear-gradient(to right,#5297ff 20%,#41daff 20% 40%,#5af889 40% 60%,#ffdb4d 60% 80%,#ff8642 80%) 1;font-size:13px;padding:4px 0}#vkey small{color:#b4cad8}#vkey{margin-bottom:10px}#vtools label{color:#b4cad8;justify-content:flex-start;gap:14px}#vtools input{width:42%;max-width:320px}#vdesc{font-size:15px;color:#acf2df}#lesPanel{font-size:13px;color:#c5e0ed}#numbersLES{color:#69e3cb}#lesPanel input[type=checkbox]{width:20px}#lesPanel label{flex-wrap:wrap}</style>
 <body class="labOn"><div id="lab">
 <div class="lbar"><strong>Flux<em>Lab</em></strong><span>Симулятор двигателя</span><button id="leaveLab">Расчёты и Excel ↗</button></div>
+<div id="engineStatus" role="status" style="padding:8px;color:#8df2de"></div><div id="systemMetrics" style="padding:8px;color:#dbebf6"></div>
 <div class="stage">
 <div class="scene">
 <div class="ltools"><button id="solidMode" class="active">Двигатель 3D</button><button id="selectRx">Сжимаемый газ · горение</button><button id="selectLES">Турбулентность 3D · LES</button><button id="vortexMode">Вихри 3D</button><button id="flowMode">Газодинамика 2D</button><select id="flowCyl" aria-label="Цилиндр"></select></div>
@@ -52,6 +54,9 @@
 <label>Двигатель<select id="layoutLab"><option value="4">Рядная четвёрка · бензин</option><option value="8">V8 90° · дизель</option><option value="6">Рядная шестёрка · дизель</option></select></label>
 <label>Коленчатый вал<select id="shaftType"></select></label>
 <canvas id="crankDiagram" width="480" height="102" aria-label="Углы шатунных шеек"></canvas>
+<label>Диаметр цилиндра, мм<input id="boreLab" type="number" min="1" step="0.1" value="82"></label>
+<label>Степень сжатия<input id="compressionLab" type="number" min="1.01" step="0.1" value="10.9"></label>
+<label>Шатун / радиус<input id="ratioLab" type="number" min="2" max="10" step="0.1" value="3.5"></label>
 <label>Ход поршня <output id="mmLab"></output><input id="throwLab" type="range" min="60" max="105" step="1" value="77"></label>
 <label>Обороты <output id="revLab"></output><input id="rpmLab" type="range" min="900" max="6000" step="100" value="2600"></label>
 <label>Открытие впуска <output id="airLab"></output><input id="throttleLab" type="range" min="18" max="100" value="85"></label>
@@ -60,15 +65,15 @@
 <details><summary>Как работает модель</summary><p>В режиме сжимаемого газа решаются уравнения сохранения массы, импульса, энергии и переноса компонентов методом конечных объёмов с потоком HLLC. Сетка движется за поршнем. Газ идеальный, γ = 1,31. Теплообмен со стенками отсутствует. Давления коллекторов берутся из 0D. Порты и коэффициенты смешения условны. Подсеточный перенос приближённо учитывается через диффузию с коэффициентом Смагоринского 0,16. Изооктан и н-додекан представлены газообразным топливом. Модельная реакция с кислородом даёт CO₂ и H₂O, азот инертен. Для бензина введён локальный инициатор, для дизеля задаётся подача паров. Кинетика не калибрована, распад продуктов, испарение капель и выбросы не моделируются. Выгорание смеси и температура сильно зависят от сетки. Расчёт предназначен для демонстрации принципа. В таблице CSV углу 0° соответствует конец последнего цикла. Все массы в мг. В VTK доли компонентов массовые.</p><p>В режиме LES рассчитывается один цилиндр. Решатель использует три компоненты скорости на смещённой сетке, перенос относительно поршня, проекцию давления и подсеточную вязкость Смагоринского (Cs = 0,16). Контур цилиндра ступенчатый. Расход через два круглых проёма и средняя плотность поступают из модели 0D. Плотность внутри цилиндра считается однородной. Закрутка задаёт поперечную скорость на входе. После изменения параметров нажмите «Пересчитать». Отображается последний цикл. На срезе цвет показывает модуль завихренности по логарифмической шкале. Невязка характеризует коррекцию расходимости, а не физическую точность. Расчёт учебный, без разрешения пограничного слоя, волн давления, детальной геометрии клапанов и химии горения. Результаты зависят от сетки. Укажите угол снимка до запуска расчёта. В файле VTK для ParaView третья ось направлена от головки к поршню. Отберите ячейки с fluid_mask = 1.</p><p>В режиме «Вихри 3D» частицы переносятся в объёме камеры с учётом хода поршня и расхода через клапаны. Продольное и поперечное вращение заданы упрощёнными пространственными профилями. Знак закрутки задаёт направление. Это учебная модель переноса, а не расчёт турбулентности. Ползунок меняет только 3D-поле. </p><p>Разрез 2D использует расход и среднюю плотность из модели 0D. На сетке из 48 × 32 ячеек решается уравнение для функции тока с переносом завихренности и равномерным объёмным расширением. Клапанные щели условные. Показан второй четырёхтактный цикл с шагом 2°.</p><p>Динамическое давление q = ρv² / 2. Завихренность положительна по часовой стрелке. Положительная скорость поршня направлена вниз. Давление и температура газа усреднены по цилиндру. Модель не учитывает трёхмерную турбулентность и волны давления.</p>
 <p>Тяните мышью для вращения, крутите колесо для масштаба. Нажмите на поршень для выбора цилиндра. Кружки показывают углы кривошипов относительно первой шейки.</p>
 <p>Численная модель 0D. Цилиндры обмениваются газом с общими коллекторами. Расход зависит от перепада давления и открытия клапанов. Учитываются работа поршня, теплообмен и заданный закон выделения теплоты. Частицы показывают направление и относительный расход. Траектории внутри камеры условны.</p>
-<p>После изменения настроек рассчитываются восемь циклов и воспроизводится последний. Обороты заданы. Фазы клапанов и сгорания привязаны к выбранному валу. Масса топлива в балансе газа не учитывается. Это учебные конфигурации, не заводские модели. Расчёты курсовой выполняются отдельно.</p></details>
+<p>После изменения настроек рассчитываются восемь циклов и воспроизводится последний. Обороты заданы. Фазы клапанов и сгорания привязаны к выбранному валу. Масса топлива в балансе газа не учитывается. Это учебные конфигурации, не заводские модели. Размеры, обороты, топливо и условия впуска общие с тепловым расчётом. Мощность рабочего режима вычисляется по циклу 0D; методический расчёт показан отдельно для сравнения.</p></details>
 </div></div></div>
 <header><button id="enterLab">← Симулятор</button><strong>Flux<em>Lab</em></strong> Тепловой расчёт двигателя</header>
 <main><aside><form id="form"><h2>Задание по методичке</h2>
 <label class="picker">Автомобиль и двигатель<select id="car"></select></label>
 <label class="picker">Вариант · мощность / обороты / ε<select id="variant"></select></label>
 <div id="proto" aria-live="polite"></div><p>При выборе расчёт обновится сразу, ручные правки сбросятся. 5 бензиновых и 5 дизельных двигателей. Последняя цифра варианта определяется двигателем.</p>
-<h2>Параметры двигателя</h2><div id="inputs"></div><div class="row"><button type="submit">Решить курсовую</button><button type="button" id="reset">Сбросить к 62</button></div><div id="error" role="alert"></div><small>Исходные значения взяты из варианта 62. Можно вводить дроби через запятую или точку.</small></form></aside>
-<div id="panel"><section id="metrics"></section><div class="row"><button id="excel" class="active" type="button">Скачать Excel (.xlsx)</button><small>7 листов · текущие значения и точки графиков</small></div><div id="msg" role="status"></div><article><h3 id="size"></h3><p>Заданная мощность определяет рекомендуемые размеры. Итоговая мощность рассчитана по принятому диаметру и ходу поршня.</p><button id="apply">Применить расчётные размеры</button></article>
+<h2>Параметры двигателя</h2><div id="inputs"></div><div class="row"><button type="submit">Рассчитать двигатель</button><button type="button" id="reset">Сбросить к 62</button></div><div id="error" role="alert"></div><small>Исходные значения взяты из варианта 62. Можно вводить дроби через запятую или точку.</small></form></aside>
+<div id="panel"><section id="metrics"></section><div class="row"><button id="excel" class="active" type="button">Скачать Excel (.xlsx)</button><small>8 листов · общий двигатель, рабочий режим и расчёт</small></div><div id="msg" role="status"></div><article><h3 id="size"></h3><p>Заданная мощность определяет рекомендуемые размеры. Итоговая мощность рассчитана по принятому диаметру и ходу поршня.</p><button id="apply">Применить расчётные размеры</button></article>
 <nav></nav><div id="charts"></div><p>Учебная модель по методике варианта 62. Проверка допуска относится к температуре остаточных газов. После закрытия страницы изменения сбрасываются.</p></div></main>
 <script>
 const fields={"7": ["Мощность Ne", 73, "кВт"], "8": ["Обороты nN", 5700, "об/мин"], "9": ["Степень сжатия", 10.9, "–"], "10": ["Число цилиндров", 4, "шт."], "11": ["Тактность", 4, "–"], "12": ["Коэффициент α", 0.97, "–"], "13": ["Углерод C", 0.855, "кг/кг"], "14": ["Водород H", 0.145, "кг/кг"], "15": ["Кислород O", 0, "кг/кг"], "16": ["Теплота сгорания Hu", 44, "МДж/кг"], "17": ["Молекулярная масса топлива", 115, "кг/кмоль"], "18": ["Диаметр прототипа", 82, "мм"], "19": ["Ход прототипа", 75.6, "мм"], "28": ["Коэффициент K", 0.461, "–"], "30": ["Давление p0 = pk", 0.1, "МПа"], "31": ["Температура T0 = Tk", 293, "К"], "32": ["Газовая постоянная воздуха", 287, "Дж/(кг·К)"], "33": ["Подогрев ΔT", 10, "К"], "34": ["Температура остаточных газов Tr", 1000, "К"], "35": ["Отношение pr/p0", 1.1, "–"], "36": ["Сопротивление β² + ξ", 3, "–"], "37": ["Скорость впуска ω", 87, "м/с"], "39": ["Показатель сжатия n1", 1.37, "–"], "41": ["Использование теплоты ξz", 0.91, "–"], "43": ["Показатель расширения n2", 1.27, "–"], "45": ["Полнота диаграммы φ", 0.95, "–"], "46": ["Потери: A", 0.034, "МПа"], "47": ["Потери: B", 0.0113, "МПа·с/м"], "49": ["Принятый диаметр D", 82, "мм"], "50": ["Принятый ход S", 77, "мм"], "52": ["Коэффициент охлаждения c", 0.45, "эмпирич."], "54": ["α при 800 об/мин", 0.85, "–"]}, labels={"t_C76": "Допуск по методике", "t_C6": "L0", "t_C7": "l0", "t_C10": "S/D", "t_C84": "Скорость поршня по прототипу", "t_C45": "Плотность воздуха", "t_C47": "Давление pr", "t_C12": "Показатель сжатия n1", "t_C13": "Показатель расширения n2", "t_C90": "Принятый диаметр", "t_C91": "Принятый ход", "t_C9": "Горючая смесь M1", "t_C33": "CO", "t_C37": "N2", "t_C65": "Потеря теплоты ΔHu", "t_C8": "Фактический воздух", "t_C85": "Механические потери", "t_C46": "Потеря давления Δpa", "t_C92": "Фактическое S/D", "t_C93": "Уточнённый литраж", "t_C94": "Уточнённая скорость поршня", "t_C34": "CO2", "t_C35": "H2", "t_C39": "Проверка M2 по формуле (19)", "t_C14": "Давление pa", "t_C104": "Рабочий объём цилиндра", "t_C95": "Изменение скорости", "t_C96": "Уточнённые механические потери", "t_C36": "H2O", "t_C16": "Давление pc", "t_C48": "Коэффициент остаточных газов γr", "t_C50": "Коэффициент наполнения ηv", "t_C38": "Итого M2", "t_C15": "Температура Ta", "t_C49": "Количество остаточных газов Mr", "t_C66": "Теплота рабочей смеси", "t_C40": "Расхождение", "t_C44": "Коэффициент μ0", "t_C67": "Коэффициент a для cv(z)=b+a*tz", "t_C68": "Коэффициент b", "t_C17": "Температура Tc", "t_C64": "Действительный коэффициент μ", "t_C53": "Температура tc", "t_C54": "Теплоёмкость свежей смеси", "t_C57": "cv CO при tc", "t_C58": "cv CO2 при tc", "t_C59": "cv H2 при tc", "t_C60": "cv H2O при tc", "t_C61": "cv N2 при tc", "t_C62": "cv остаточных газов", "t_C63": "cv рабочей смеси", "t_C69": "Энергия перед решением", "t_C70": "tz", "t_C19": "Температура Tz", "t_C18": "Давление pz", "t_C21": "Температура Tb", "t_C20": "Давление pb", "t_C71": "Повышение давления λ", "t_C74": "Уточнённая температура Tr", "t_C80": "Теоретическое давление pi", "t_C75": "Расхождение Tr", "t_C81": "Действительное давление pi", "t_C77": "Проверка", "t_C22": "Среднее давление pe", "t_C82": "Индикаторный КПД", "t_C97": "Уточнённое давление pe", "t_C25": "Литраж", "t_C86": "Механический КПД", "t_C83": "Индикаторный расход gi", "t_C98": "Уточнённый механический КПД", "t_C101": "Мощность по принятым размерам", "t_C26": "Объём цилиндра Vh", "t_C23": "Эффективный КПД", "t_C99": "Уточнённый эффективный КПД", "t_C11": "Момент при расчётной мощности", "t_C102": "Отклонение от задания", "t_C105": "Индикаторная мощность", "t_C27": "Диаметр D", "t_C24": "Расход geN", "t_C100": "Уточнённый расход ge", "t_C28": "Ход S", "t_C29": "Расход GT", "t_C103": "Расход GT при расчётной мощности"};
@@ -411,6 +416,59 @@ return r}
 
 const $=id=>document.getElementById(id),fmt=(x,n=2)=>typeof x==='number'?x.toLocaleString('ru-RU',{maximumFractionDigits:n}):x;
 const groups=[['',[7,8,9,10,11,12,49,50]],['Топливо и прототип',[13,14,15,16,17,18,19,28]],['Впуск и окружающая среда',[30,31,32,33,34,35,36,37]],['Цикл, потери и охлаждение',[39,41,43,45,46,47,52,54]]];
+// One committed engine configuration; derived fields never read half-edited forms.
+const engineSystem={revision:0,params:null,cfg:null,table:null,performance:null,
+ throttle:.85,load:.90,ratio:3.5,phases:null,listener:null,selected:0};
+function engineConfig(p,thermal){
+ const n=p[10],ci=diesel(),phases=engineSystem.phases?.length===n?engineSystem.phases:phasesFor(n);
+ return {phases:[...phases],stroke:p[50],bore:p[49],rpm:p[8],compression:p[9],
+ ratio:engineSystem.ratio,throttle:engineSystem.throttle,load:engineSystem.load,ci,
+ inletPressure:(ci?p[55]:p[30])*1e6,inletTemperature:ci?thermal.t_C31:p[31],
+ ambientPressure:p[30]*1e6,ambientTemperature:p[31],gasConstant:p[32],
+ heatingValue:p[16]*1e6,airFuel:p[12]*thermal.t_C7,heatEfficiency:p[41],
+ frictionA:p[46],frictionB:p[47]};
+}
+function cycleVolume(cfg,t){
+ const swept=Math.PI*cfg.bore**2*cfg.stroke/4e9;
+ return swept/(cfg.compression-1)+swept*sliderCrank(t,.5,cfg.ratio*.5).drop;
+}
+function cyclePerformance(cfg,table){
+ let work=0,heat=0,fuel=0,cooling=0;
+ for(let a=0;a<720;a++)for(let i=0;i<cfg.phases.length;i++){
+  const t=(a+720-cfg.phases[i])%720,s=table[a][i],next=table[(a+1)%720][i];
+  work+=(s.p+next.p)*.5e6*(cycleVolume(cfg,t+1)-cycleVolume(cfg,t));
+  heat+=s.heat;fuel+=s.fuel;cooling+=s.cooling;
+ }
+ const hz=cfg.rpm/120,volume=Math.PI*cfg.bore**2*cfg.stroke*cfg.phases.length/4e9;
+ const indicated=work*hz/1000,friction=(cfg.frictionA+cfg.frictionB*cfg.stroke*cfg.rpm/30000)*1e6*volume*hz/1000;
+ const power=indicated-friction,fuelRate=fuel*hz*3600;
+ return {indicated,friction,power,torque:power*30000/(Math.PI*cfg.rpm),fuelRate,
+ efficiency:fuelRate>0?power*3600000/(fuelRate*cfg.heatingValue):null,
+ heat:heat*hz/1000,cooling:cooling*hz/1000,volume:volume*1000};
+}
+function commitEngine(p,thermal){
+ const cfg=engineConfig(p,thermal),table=gasCycle(cfg),performance=cyclePerformance(cfg,table);
+ engineSystem.selected=Math.min(engineSystem.selected,cfg.phases.length-1);
+ Object.assign(engineSystem,{params:{...p},cfg,table,performance,revision:engineSystem.revision+1});
+ rodRatio=cfg.ratio;
+ engineSystem.listener?.();
+}
+function operatingRows(){
+ const v=engineSystem.performance,c=engineSystem.cfg;
+ return [['Версия двигателя',engineSystem.revision],['Обороты, об/мин',c.rpm],
+ ['Диаметр, мм',c.bore],['Ход, мм',c.stroke],['Степень сжатия',c.compression],
+ ['Цилиндры',c.phases.length],['Открытие впуска, %',c.throttle*100],['Подача топлива, %',c.load*100],
+ ['Мощность индикаторная 0D, кВт',v.indicated],['Механические потери, кВт',v.friction],
+ ['Мощность на валу 0D, кВт',v.power],['Момент 0D, Н·м',v.torque],['Топливо 0D, кг/ч',v.fuelRate],
+ ['КПД 0D',v.efficiency??'Нет подачи топлива'],['Тепловыделение, кВт',v.heat],['Теплоотдача стенкам, кВт',v.cooling]];
+}
+function operatingView(){
+ const c=engineSystem.cfg,i=engineSystem.selected;
+ const samples=range(721).map(t=>{const a=(t+c.phases[i])%720;return {...engineSystem.table[a][i],V:cycleVolume(c,t)*1e6}});
+ return '<article><h2>Рабочий режим · единый двигатель</h2><p>Мощность и момент получены интегрированием p·dV по всем цилиндрам с вычетом механических потерь. Отрицательная мощность означает работу с внешним приводом. Методический расчёт — отдельная оценка для тех же размеров и оборотов.</p></article>'+
+ table(['Показатель','Значение'],operatingRows())+
+ plot('Цикл 0D · давление, МПа',samples.map(v=>v.V),[samples.map(v=>v.p)],'Объём, см³');
+}
 function renderInputs(){
 let list=groups.map(([t,ids])=>[t,ids.filter(i=>fields[i])]);
 if(fields[55])list.splice(1,0,['Наддув и сгорание · допущения',[55,56,57,58,59]]);
@@ -465,11 +523,11 @@ function fuelCloud(t,d,emit){
 }
 
 let chosen=0;
-function phasesFor(n){return n===4?[0,180,540,360]:n===6?[0,480,240,600,120,360]:n===8?[0,270,450,540,90,360,180,630]:range(Math.min(n,12)).map(i=>720*i/n)}
-function offsetAngle(){return phasesFor(r.d_C10)[chosen]||0}
+function phasesFor(n){return n===4?[0,180,540,360]:n===6?[0,480,240,600,120,360]:n===8?[0,270,450,540,90,360,180,630]:range(Math.min(n,12)).map(i=>Math.round(720*i/n))}
+function offsetAngle(){return (engineSystem.cfg?.phases||phasesFor(r.d_C10))[chosen]||0}
 function localAngle(a){return (a-offsetAngle()+720)%720}
 let showTelemetry=true;let gasLevel=125,transBlock=78,transHead=78;let orbit={yaw:.58,pitch:.32,zoom:1,dx:0,dy:0},view3=true,showSleeves=false,showValves=true,showWheel=true;
-function courseworkView(){return {r,chosen,orbit,showTelemetry,gasLevel,rodRatio,transBlock,transHead,showFuel,showWheel,showSleeves,showValves,diesel}}
+function courseworkView(){return {r,chosen,orbit,showTelemetry,gasLevel,rodRatio,transBlock,transHead,showFuel,showWheel,showSleeves,showValves,diesel,cfg:engineSystem.cfg,table:engineSystem.table,phases:engineSystem.cfg.phases}}
 function engineViewport(canvas){
  const ids=new Uint8Array(canvas.width*canvas.height);
  let part=0;
@@ -511,6 +569,7 @@ function engineViewport(canvas){
  const add=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>{let n=Math.hypot(...a)||1;return a.map(t=>t/n)};
  const X=[1,0,0],Y=[0,1,0],silver='#c1d5e0',dark='#415d72',steel='#7694ac',gold='#e39f4e',black='#172e42';
  return function render(deg,rig){
+ rig=rig||courseworkView();
  const {r,chosen,orbit,showTelemetry,gasLevel,rodRatio,transBlock,transHead,showFuel,showWheel,showSleeves,showValves,diesel}=rig||courseworkView();
  const frameGas=rig?.table[Math.floor(deg)%720];
  const onlyShaft=rig?.shaft,focus=rig?.vortex&&rig.focus;
@@ -990,8 +1049,8 @@ return `<article class="motor"><div class="mtop"><h2>Кривошипно-шат
 <div class="legend">${strokes.map((s,i)=>'<span style="color:'+colors[i]+'">● '+s+'</span>').join('')}</div>
 <div class="controls"><button id="play"></button><button id="stepAngle">+15°</button><input id="wheel" type="range" min="0" max="719.99" step="0.01" aria-label="Угол поворота коленвала"><output id="deg"></output></div>
 <p>Горизонтальная ось — общий угол коленвала. Графики одинаковых цилиндров смещены по фазе. Нажмите на график или перетащите линию, чтобы остановить цикл на нужном угле. Расчёт по объёму цилиндра и политропам сжатия и расширения. Впуск, воспламенение и сброс давления показаны приближённо. Для дизеля учтено расширение при постоянном давлении.</p><div class="readings" id="readings"></div>
-<div class="controls"><label>Замедление<select id="speed"><option value="0.1">× 1/1000</option><option value="0.25">× 1/400</option><option value="0.5">× 1/200</option><option value="1">× 1/100</option><option value="2">× 1/50</option></select></label><label>Длина шатуна / радиус<select id="length"><option>3</option><option>3.5</option><option>4</option><option>4.5</option></select></label></div>
-<p>Зелёные капли — топливо, жёлто-оранжевое свечение — горение. Кнопки фаз останавливают двигатель в нужной фазе выбранного цилиндра. Моменты впрыска и воспламенения условные. Потоки схематично показывают направление движения газа при открытии клапанов. Ползунок меняет только видимость потока, 0% отключает его. Для разбора цикла перемещайте ползунок угла. 0° — начало впуска первого цилиндра. Полный цикл занимает два оборота. Диаметр, ход и обороты взяты из расчёта. Длина шатуна и фазы клапанов условные. Показана учебная компоновка, без заводского порядка работы и точной формы деталей.</p></article>`
+<div class="controls"><label>Замедление<select id="speed"><option value="0.1">× 1/1000</option><option value="0.25">× 1/400</option><option value="0.5">× 1/200</option><option value="1">× 1/100</option><option value="2">× 1/50</option></select></label><label>Длина шатуна / радиус<input id="length" type="number" min="2" max="10" step="0.1" aria-label="Шатун / радиус"></label></div>
+<p>Зелёные капли — топливо, жёлто-оранжевое свечение — горение. Кнопки фаз останавливают двигатель в нужной фазе выбранного цилиндра. Моменты впрыска и воспламенения условные. Потоки схематично показывают направление движения газа при открытии клапанов. Ползунок меняет только видимость потока, 0% отключает его. Для разбора цикла перемещайте ползунок угла. 0° — начало впуска первого цилиндра. Полный цикл занимает два оборота. Диаметр, ход, обороты, длина шатуна и фазы цилиндров общие с симулятором. Давление и температура поступают из общего цикла 0D. Фазы клапанов условные. Показана учебная компоновка, без заводского порядка работы и точной формы деталей.</p></article>`
 }
 function renderMotor(c,deg){
  const D=r.d_C49,R=r.d_C50/2,L=rodRatio*R,N=r.d_C10,v8=N===8,m=sliderCrank(deg,R,L),tone=colors[m.phase];
@@ -1075,7 +1134,7 @@ if(showFuel){
  let scale=Math.min(595/(span*.86+(v8?2:1)*(L+R+D*.5)*.51),402/(L+2.6*R+D+span*.23));
  const proj=(x,y,z)=>[815+(x*.86+z*.51)*scale,386+(x*.19-z*.32-y*.93)*scale];
  const shaft=(a,b,w,base,hi)=>{line(...a,...b,w,base);line(a[0],a[1]-w*.17,b[0],b[1]-w*.17,w*.38,hi)};
- let phases=N===4?[0,180,540,360]:N===6?[0,480,240,600,120,360]:N===8?[0,270,450,540,90,360,180,630]:range(count).map(i=>720*i/N);
+ let phases=engineSystem.cfg.phases;
  let u=scale*D;
  for(let j=0;j<count;j++){
  let x=(j-(count-1)/2)*pitch,a=proj(x-pitch*.5,0,0),b=proj(x+pitch*.5,0,0);
@@ -1100,30 +1159,10 @@ if(showFuel){
  return m
 }
 function cylinderState(deg){
- const a=deg===720?720:((deg%720)+720)%720,R=r.d_C50/2,epsilon=r.d_C9;
- const stroke=sliderCrank(a,R,rodRatio*R).drop/(2*R),v=1+stroke*(epsilon-1);
- const mix=(x,y,t)=>x+(y-x)*t*t*(3-2*t);
- let p,T;
- if(a<180){
- const f=Math.min(1,a/25);
- p=mix(r.t_C47,r.t_C14,f);
- T=r.t_C15+(r.t_C74-r.t_C15)*(1-stroke)/v
- }else if(a<360){
- const ratio=epsilon/v,start=diesel()?356:345;
- p=r.t_C14*ratio**r.t_C12;T=r.t_C15*ratio**(r.t_C12-1);
- if(a>start){
- const f=(a-start)/(360-start);
- p=mix(p,r.t_C18,f);T=mix(T,r.t_C19/(diesel()?r.t_C72:1),f)
- }
- }else if(a<=540){
- const rho=diesel()?r.t_C72:1;
- if(v<rho){p=r.t_C18;T=r.t_C19*v/rho}
- else{p=r.t_C18*(rho/v)**r.t_C13;T=r.t_C19*(rho/v)**(r.t_C13-1)}
- }else if(a>=574){p=r.t_C47;T=r.t_C74}else{
- const f=Math.min(1,(a-540)/34);
- p=mix(r.t_C20,r.t_C47,f);T=r.t_C21*(p/r.t_C20)**(1/3)
- }
- return {p,T,V:r.t_C104*1000*v/(epsilon-1)}
+ const cfg=engineSystem.cfg,t=((deg%720)+720)%720,i=Math.min(chosen,cfg.phases.length-1);
+ const a=(t+cfg.phases[i])%720,j=Math.floor(a),f=a-j;
+ const lo=engineSystem.table[j][i],hi=engineSystem.table[(j+1)%720][i];
+ return {p:lo.p+(hi.p-lo.p)*f,T:lo.T+(hi.T-lo.T)*f,V:cycleVolume(cfg,t)*1e6};
 }
 function cycleDisplay(seek){
  const el=$('cyclePlot'),c=el.getContext('2d'),left=86,width=884,height=91;
@@ -1132,7 +1171,7 @@ function cycleDisplay(seek){
  function background(){
  key=rodRatio+'-'+chosen;
  const samples=range(721).map(a=>cylinderState(localAngle(a)));
- limits=[Math.ceil(Math.max(r.t_C18,r.t_C47)*1.04*10)/10,Math.ceil(Math.max(r.t_C19,r.t_C74)*1.04/100)*100];
+ limits=[Math.ceil(Math.max(...samples.map(s=>s.p))*1.04*10)/10,Math.ceil(Math.max(...samples.map(s=>s.T))*1.04/100)*100];
  c.fillStyle='#0c2032';c.fillRect(0,0,1000,320);
  c.font='17px "Segoe UI",sans-serif';c.textAlign='center';
  for(let k=-4;k<4;k++){
@@ -1206,7 +1245,7 @@ function refresh(){
  }
  const cycle=cycleDisplay(a=>{motion=false;angle=a;paint()});
  function choose(i){
- chosen=i;
+ chosen=engineSystem.selected=i;
  $('currentCylinder').textContent='Цилиндр '+(i+1)+' · расчёт';
  $('cycleTitle').textContent='Давление и температура · цилиндр '+(i+1);
  for(let j=0;j<Math.min(12,r.d_C10);j++)$('cyl'+j).setAttribute('aria-pressed',String(i===j));
@@ -1230,22 +1269,23 @@ function refresh(){
  wheel.oninput=()=>{motion=false;angle=Number(wheel.value);paint()};
  $('stepAngle').onclick=()=>{motion=false;angle=(angle+15)%720;paint()};
  $('speed').onchange=e=>{rate=Number(e.target.value);paint()};
- $('length').onchange=e=>{rodRatio=Number(e.target.value);paint()};
+ $('length').onchange=e=>{const value=Number(e.target.value);if(!Number.isFinite(value)||value<2||value>10){e.target.value=String(engineSystem.ratio);return}engineSystem.ratio=value;update()};
  choose(chosen);motorFrame=requestAnimationFrame(tick)
 }
 
 
-const tabs=['Скоростная характеристика','Диаграмма p–V','Тепловой баланс','Все показатели','Решение по шагам','Двигатель 3D'];
+const tabs=['Методика · скоростная характеристика','Методика · p–V','Методика · тепловой баланс','Все показатели','Решение по шагам','Двигатель 3D','Рабочий режим 0D'];
 const series=['Мощность, кВт','Момент, Н·м','Удельный расход, г/(кВт·ч)','Расход, кг/ч','Давление pe, МПа','Коэффициент α','Наполнение ηv'];
 const range=(n,start=0)=>Array.from({length:n},(_,i)=>i+start);
 function plot(title,x,ys,unit='об/мин'){
 let low=Math.min(...ys.flat()),high=Math.max(...ys.flat()),pad=(high-low||Math.abs(high)||1)*.09;
 low-=pad;high+=pad;
-let X=v=>64+365*(v-x[0])/(x.at(-1)-x[0]),Y=v=>190-167*(v-low)/(high-low);
+const xmin=Math.min(...x),xmax=Math.max(...x);
+let X=v=>64+365*(v-xmin)/(xmax-xmin||1),Y=v=>190-167*(v-low)/(high-low);
 let s='<article><h3>'+title+'</h3><svg viewBox="0 0 465 245" font-size="12" fill="#50697a" role="img" aria-label="'+title.replace(/<[^>]*>/g,'')+'">';
 for(let i=0;i<5;i++){
 let y=23+i*167/4,h=64+i*365/4;
-s+='<path stroke="#e2eaf0" d="M64 '+y+'h365 M'+h+' 23v167"/><text x="57" y="'+(y+4)+'" text-anchor="end">'+fmt(high-i*(high-low)/4,3)+'</text><text x="'+h+'" y="210" text-anchor="middle">'+fmt(x[0]+i*(x.at(-1)-x[0])/4,3)+'</text>'}
+s+='<path stroke="#e2eaf0" d="M64 '+y+'h365 M'+h+' 23v167"/><text x="57" y="'+(y+4)+'" text-anchor="end">'+fmt(high-i*(high-low)/4,3)+'</text><text x="'+h+'" y="210" text-anchor="middle">'+fmt(xmin+i*(xmax-xmin)/4,3)+'</text>'}
 ys.forEach((a,j)=>{let color=['#00857a','#d06420'][j];
 s+='<polyline fill="none" stroke="'+color+'" stroke-width="2.7" points="'+a.map((v,i)=>X(x[i])+','+Y(v)).join(' ')+'"/>';
 a.forEach((v,i)=>s+='<circle cx="'+X(x[i])+'" cy="'+Y(v)+'" r="'+(a.length>20?2:4)+'" fill="'+color+'"><title>'+fmt(x[i],4)+' '+unit+' → '+fmt(v,5)+'</title></circle>')});
@@ -1254,7 +1294,7 @@ function table(head,rows){return '<article style="grid-column:1/-1"><table><tr>'
 function draw(){
 document.querySelector('nav').innerHTML=tabs.map((t,i)=>'<button class="'+(tab===i?'active':'')+'" onclick="tab='+i+';draw()">'+t+'</button>').join('');
 let s='';
-if(typeof cancelAnimationFrame==='function')cancelAnimationFrame(motorFrame);if(tab===5){s=motorUI()}else if(tab===4){s=report()}else if(tab===0){
+if(typeof cancelAnimationFrame==='function')cancelAnimationFrame(motorFrame);if(tab===6){s=operatingView()}else if(tab===5){s=motorUI()}else if(tab===4){s=report()}else if(tab===0){
 let rows=speedRows();
 s=series.map((t,j)=>plot(t,rows.map(a=>a[0]),[rows.map(a=>a[j+1])])).join('')+table(['об/мин',...series],rows)
 }else if(tab===1){
@@ -1267,14 +1307,15 @@ s='<article>'+names.map((n,j)=>{let v=r['b_D'+(7+j)];return '<p>'+n+' · '+fmt(v
 $('charts').innerHTML=s;if(tab===5)startMotor()}
 
 function update(){
-let p={};$('error').textContent='';document.querySelectorAll('input').forEach(e=>e.removeAttribute('aria-invalid'));
-function fail(i,m){$('error').textContent=m;$('panel').hidden=true;if(i){let e=$('i'+i),d=e.closest('details');if(d)d.open=true;e.setAttribute('aria-invalid',true);e.focus()}}
+const previous=r;let p={};$('error').textContent='';document.querySelectorAll('input').forEach(e=>e.removeAttribute('aria-invalid'));
+function fail(i,m){r=previous;$('engineStatus').textContent='Есть неприменённые или некорректные данные. Откройте расчёты и исправьте поля.';$('error').textContent=m;$('panel').hidden=true;if(i){let e=$('i'+i),d=e.closest('details');if(d)d.open=true;e.setAttribute('aria-invalid',true);e.focus()}}
 for(let key in fields){
 let i=+key,t=$('i'+i).value.trim().replace(',','.'),v=Number(t);
 if(!/^-?(?:\d+\.?\d*|\.\d+)$/.test(t)||!Number.isFinite(v)|| (i!==33&&(v<0||(!v&&![13,14,15,28,36,37,46,47,52,57].includes(i)))))return fail(i,'Проверьте поле «'+fields[i][0]+'»');
 p[i]=v}
 if(p[8]<=800)return fail(8,'Номинальные обороты должны быть выше 800 об/мин.');
-if(!Number.isInteger(p[10]))return fail(10,'Введите целое число цилиндров.');
+if(p[8]>30000||p[49]>1000||p[50]>1000)return fail(8,'Допустимы обороты до 30000 об/мин и размеры до 1000 мм.');
+if(!Number.isInteger(p[10])||p[10]>12)return fail(10,'Введите целое число цилиндров от 1 до 12.');
 
 for(let i of [9,39,43])if(p[i]<=1)return fail(i,fields[i][0]+' — значение должно быть больше 1.');
 if(Math.abs(p[13]+p[14]+p[15]-1)>1e-6)return fail(13,'Сумма массовых долей C, H и O должна равняться 1.');
@@ -1287,15 +1328,17 @@ r=calc(p);if(chosen>=r.d_C10)chosen=0;if(diesel()&&(r.t_C72<1||r.t_C73<=1))retur
 if(Math.min(r.t_C34,r.t_C36,r.t_C48,r.t_C50)<0)return fail(12,'Проверьте состав смеси, α и давление впуска. Получены отрицательные величины.');
 
 if(Object.values(r).some(v=>typeof v==='number'&&!Number.isFinite(v))||r.t_C101<=0||r.t_C99<=0||r.t_C99>=1||r.t_C14<=0)return fail(null,'Для этих параметров расчёт некорректен. Проверьте данные или сбросьте значения.');
+try{commitEngine(p,r)}catch(err){r=previous;return fail(null,'Не удалось рассчитать двигатель: '+err.message)}
+$('engineStatus').textContent='Двигатель № '+engineSystem.revision+' · все режимы используют общие параметры';
 $('panel').hidden=false;
-$('metrics').innerHTML=[['Мощность, кВт',r.t_C101],['Момент, Н·м',r.t_C11],['КПД, %',100*r.t_C99],['Расход, кг/ч',r.t_C103],['Объём, л',r.t_C93]].map(([k,v])=>'<div>'+k+'<b>'+fmt(v,3)+'</b></div>').join('');
+$('metrics').innerHTML=[['Методика · мощность, кВт',r.t_C101],['Момент, Н·м',r.t_C11],['КПД, %',100*r.t_C99],['Расход, кг/ч',r.t_C103],['Объём, л',r.t_C93]].map(([k,v])=>'<div>'+k+'<b>'+fmt(v,3)+'</b></div>').join('');
 $('size').textContent='Расчётные размеры D × S  ·  '+fmt(r.t_C27)+' × '+fmt(r.t_C28)+' мм';
 let warn=diesel()?true:r.t_C75>r.t_C76||p[12]<.96||p[12]>.98||p[8]<4000||p[8]>7000||r.b_C12<0;
 $('msg').className=warn?'warn':'';
 $('msg').textContent=r.t_C77+' · ΔTr '+fmt(r.t_C75)+' %'+(diesel()?' · Дизель с наддувом, расчётные допущения'+(r.t_C70<1501||r.t_C70>2800?' · tz вне диапазона таблицы 11':''):(p[12]<.96||p[12]>.98?' · α вне диапазона 0,96–0,98':'')+(p[8]<4000||p[8]>7000?' · Обороты вне диапазона интерполяции 4000–7000':''))+(r.b_C12<0?' · Отрицательные остаточные потери':'');
 draw()}
 $('form').onsubmit=e=>{e.preventDefault();if($('variant').value.trim()!==selected)loadVariant();else{if(tab!==5)tab=4;update()}};
-$('form').oninput=()=>{$('error').textContent='Данные изменены. Нажмите «Решить курсовую».';$('panel').hidden=true};
+$('form').oninput=()=>{$('engineStatus').textContent='Параметры изменены, но ещё не применены. Нажмите «Рассчитать двигатель».';$('error').textContent='Данные изменены. Нажмите «Рассчитать двигатель».';$('panel').hidden=true};
 $('apply').onclick=()=>{$('i49').value=r.t_C27.toFixed(4);$('i50').value=r.t_C28.toFixed(4);update()};
 function compressionIgnition(p){const r={};
 const d_C59=r.d_C59=p[59];const d_C55=r.d_C55=p[55],d_C56=r.d_C56=p[56],d_C57=r.d_C57=p[57],d_C58=r.d_C58=p[58];
@@ -1705,7 +1748,7 @@ return '<div class="step"><strong>'+((diesel()&&key==='t_C68'?'Коэффици�
 function report(){
 let a=proto(),target=variants[selected],edited=[7,8,9].some((i,j)=>r['d_C'+i]!==target[j]);
 let out='<article class="paper"><button onclick="window.print()">Печать / Сохранить в PDF</button><h1>Расчёт '+(diesel()?'дизеля с наддувом':'бензинового двигателя')+' · '+selected+(edited?' (изменённое задание)':'')+'</h1><p>Прототип '+a[0]+'. По таблице 2 задано '+target[0]+' кВт при '+target[1]+' об/мин, ε = '+fmt(target[2])+'. В расчёте используются значения из формы. '+(diesel()?'Модель с неразделённой камерой. Наддув, охлаждение, состав смеси и эмпирические коэффициенты — учебные допущения, не паспортные данные. Для охлаждения при kQ = 1 теплота нормирована на Hu по аналогии с (84), m = 0,68. В печатной формуле (85) деления на Hu нет. Для буквальной подстановки Hu в МДж/кг задайте kQ = Hu. Отрицательный остаток требует проверки.':'Коэффициенты по умолчанию взяты из Excel варианта 62.')+' Размеры для остальных вариантов при загрузке округлены до 0,1 мм без подбора по ГОСТ.</p>';
-out+='<h2>Исходные данные</h2>'+table(['Параметр','Символ','Значение','Ед.'],Object.keys(fields).map(i=>[fields[i][0],symbols['d_C'+i],r['d_C'+i],fields[i][2]]));
+out+='<h2>Рабочий режим общего двигателя</h2>'+table(['Показатель','Значение'],operatingRows())+'<h2>Исходные данные методического расчёта</h2>'+table(['Параметр','Символ','Значение','Ед.'],Object.keys(fields).map(i=>[fields[i][0],symbols['d_C'+i],r['d_C'+i],fields[i][2]]));
 out+='<p>В подстановках значения округлены. В расчёте используется полная точность. Знак ^ означает возведение в степень.</p>';
 for(let [title,ids] of [
 ['1.1 Рабочее тело','6 7 8 9 33 34 35 36 37 38 39 40 44'],
@@ -1745,6 +1788,7 @@ function exportTables(){
  ['Диаграмма p-V',[22,24,26],[['Объём, л','Сжатие, МПа','Расширение, МПа'],...range(201,45).map(i=>['B','C','D'].map(c=>r['g_'+c+i]))]],
  ['Тепловой баланс',[36,24,24],[['Статья','Мощность, кВт','Доля, %'],...balance.map((n,j)=>[n,r['b_C'+(6+j)]/1000,r['b_D'+(6+j)]])]],
  ['Цикл цилиндра '+(chosen+1),[18,24,22,22,24,24,25],[['Угол, °','Такт','Объём, см³','Давление абс., МПа','Температура, К','Температура, °C','Шатун / радиус'],...range(721).map(a=>{let s=cylinderState(localAngle(a));return [a,strokes[Math.floor(localAngle(a)/180)],s.V,s.p,s.T,s.T-273.15,rodRatio]})]],
+ ['Рабочий режим 0D',[48,26],[['Показатель','Значение'],...operatingRows()]],
  ['Сравнение',[38,24,24,24],[['Показатель',proto()[0],'Проект','Изменение, %'],...comparisonRows().map(([n,x,y])=>[n,x,y,100*(y/x-1)])]]
  ]}
 function packFiles(files){
@@ -1793,14 +1837,14 @@ $('excel').onclick=()=>{
 // Lumped volumes. SI units. Integrate open-system mass and energy, then replay one cycle.
 function gasCycle(cfg){
  const {phases,rpm,stroke,bore,compression,ratio,throttle,load,ci}=cfg;
- const R=287,cv=860,cp=cv+R,g=cp/cv,dt=1/(6*rpm),n=phases.length;
+ const R=cfg.gasConstant,cv=860,cp=cv+R,g=cp/cv,dt=1/(6*rpm),n=phases.length;
  const swept=Math.PI*bore*bore*stroke/4e9,clearance=swept/(compression-1),area=Math.PI*(bore/1000)**2/4;
- const pa=ci?165000:101325,ta=ci?335:295;
+ const pa=cfg.inletPressure,ta=cfg.inletTemperature;
  function cell(v,p,t){let m=p*v/(R*t);return {v,m,p,t,u:m*cv*t,fresh:m,dm:0,du:0,df:0}}
- let inlet=cell(swept*n*.63,pa,ta),outlet=cell(swept*n*.48,102000,700);
- const supply=cell(1,pa,ta),ambient=cell(1,101325,320);
+ let inlet=cell(swept*n*.63,pa,ta),outlet=cell(swept*n*.48,cfg.ambientPressure,700);
+ const supply=cell(1,pa,ta),ambient=cell(1,cfg.ambientPressure,cfg.ambientTemperature);
  const vol=range(720).map(i=>clearance+swept*sliderCrank(i,.5,ratio*.5).drop);
- const cyl=phases.map(a=>cell(vol[(720-a)%720],101325,420));
+ const cyl=phases.map(a=>cell(vol[(720-a)%720],cfg.ambientPressure,420));
  const critical=(2/(g+1))**(g/(g-1));
  function exchange(a,b,A){
  if(A<=0)return 0;
@@ -1829,12 +1873,13 @@ function gasCycle(cfg){
  const flow=t<180?exchange(inlet,c,area*.153*opening):t>=540?exchange(c,outlet,area*.133*opening):0;
  if(t===timing){
  const used=c.fresh*load;
- c.heat=used*(ci?42.5e6/23.8:44e6/14.96)*.81;
+ c.fuel=used/cfg.airFuel;c.heat=c.fuel*cfg.heatingValue*cfg.heatEfficiency;
  c.fresh-=used
  }
- const q=(c.heat||0)*(burnt(t+1)-burnt(t));
- if(k>=720*7)table[a].push({p:c.p/1e6,T:c.t,flow:flow/dt,mass:c.m,heat:q,inlet:inlet.p,outlet:outlet.p});
- step(c,v,q-145*area*(2+4*(c.v-clearance)/swept)*(c.t-410)*dt)
+ const fraction=burnt(t+1)-burnt(t),q=(c.heat||0)*fraction;
+ const cooling=145*area*(2+4*(c.v-clearance)/swept)*(c.t-410)*dt;
+ if(k>=720*7)table[a].push({p:c.p/1e6,T:c.t,flow:flow/dt,mass:c.m,heat:q,fuel:(c.fuel||0)*fraction,cooling,inlet:inlet.p,outlet:outlet.p,inletT:inlet.t,outletT:outlet.t});
+ step(c,v,q-cooling)
  }
  step(inlet,inlet.v,0);step(outlet,outlet.v,0)
  }
@@ -2192,7 +2237,7 @@ function solveVolume({cfg,bc,N,K,spin,cs,cycles,capture=112},progress){
  snapshot.values.set([x,z,y,Math.sqrt(curl[l]),nu[l]-visc],k)
  }
  }
- maxMach=Math.max(maxMach,Math.sqrt(fastest/(1.334*287*s.T)))
+ maxMach=Math.max(maxMach,Math.sqrt(fastest/(1.334*cfg.gasConstant*s.T)))
  }
  stats[t]=[Math.sqrt(curl2/cells.length),meanNu/cells.length,vmax];
  if(iter%18===0)progress((iter+1)/(720*cycles))
@@ -2204,9 +2249,9 @@ function reacting3D({cfg,bc,N,K,spin,cycles,capture,chem=true},progress){
  // Finite volumes on a vertically deforming Cartesian mesh.
  // rho, 3 momenta, sensible total energy, fuel, O2, CO2, H2O. N2 by difference.
  const D=cfg.bore*.001,dx=D/N,S=cfg.stroke*.001,g=1.31,gm=g-1,degTime=1/(6*cfg.rpm);
- const ci=cfg.ci,C=ci?12:8,H=ci?26:18,MW=12*C+H,sto=32*(C+H/4)/MW,co=44*C/MW,water=9*H/MW,LHV=ci?42.5e6:44e6;
+ const ci=cfg.ci,C=ci?12:8,H=ci?26:18,MW=12*C+H,sto=32*(C+H/4)/MW,co=44*C/MW,water=9*H/MW,LHV=cfg.heatingValue;
  const rn=8314/28,rf=8314/MW,ro=8314/32,rc=8314/44,rw=8314/18;
- const yFuel=ci?0:cfg.load/(sto/.232+cfg.load),airO=.232*(1-yFuel),Rin=rn+(rf-rn)*yFuel+(ro-rn)*airO;
+ const yFuel=ci?0:cfg.load/(cfg.airFuel+cfg.load),airO=.232*(1-yFuel),Rin=rn+(rf-rn)*yFuel+(ro-rn)*airO;
  const ht=t=>{const a=t*Math.PI/180;return S/(cfg.compression-1)+S*.5*(1-Math.cos(a)+cfg.ratio-Math.sqrt(cfg.ratio**2-Math.sin(a)**2))};
  const mixing=new Float64Array(N*N*K+2);
  const base=[],map=new Int32Array(N*N*K).fill(-1),v=9;
@@ -2277,17 +2322,17 @@ function reacting3D({cfg,bc,N,K,spin,cycles,capture,chem=true},progress){
  else if(!m)totalIn+=z;else if(m===4)netEnergy+=z;else if(m===5)netEnergy+=LHV*z;
  du[b+m]+=z
  }}
- const intakeTemp=ci?335:295;
+ const intakeTemp=cfg.inletTemperature;
  let pulse=0;
  for(let cycle=0;cycle<cycles;cycle++)for(let t=0;t<720;t++){
  const state=bc[t],h0=ht(t),h1=ht(t+1),speed=(h1-h0)/degTime;
  const open=Math.sin(Math.PI*((t%180)+.5)/180);
  const inlet=t<180?.68*open:0,exhaust=t>=540?.68*open:0;
- fill(n,state.inlet,intakeTemp,yFuel,airO,0,0,0,spin*36,0);
- fill(n+1,state.outlet,750,0,.04,.12,.08,0,0,0);
+ fill(n,state.inlet,state.inletT??intakeTemp,yFuel,airO,0,0,0,spin*36,0);
+ fill(n+1,state.outlet,state.outletT??750,0,.04,.12,.08,0,0,0);
  if(t===342&&ci){
  let oxygen=0;for(let b=0;b<L;b+=v)oxygen+=U[b+6];
- pulse=oxygen*dx*dx*h0/K/sto*cfg.load*.65
+ pulse=oxygen*dx*dx*h0/K/(.232*cfg.airFuel)*cfg.load*.65
  }
  let elapsed=0,heat=0;
  while(elapsed<degTime*(1-1e-10)){
@@ -2375,7 +2420,7 @@ function reacting3D({cfg,bc,N,K,spin,cycles,capture,chem=true},progress){
 }
 
 function startBench(){
-const el=$('bench'),drawScene=engineViewport(el),keys=['throwLab','rpmLab','throttleLab','doseLab'];
+const el=$('bench'),drawScene=engineViewport(el),keys=['throwLab','rpmLab','throttleLab','doseLab','boreLab','compressionLab','ratioLab'];
 const defaults=()=>({yaw:.53,pitch:.23,zoom:1,dx:0,dy:0});
 const rig={orbit:defaults(),showTelemetry:false,showValves:true,showSleeves:true,showWheel:true,showFuel:true,chosen:0,transBlock:86,transHead:90,gasLevel:145,shaft:false,ducts:true};
 let playing=true,a=65,raf,last=0,recalc=0;
@@ -2392,7 +2437,7 @@ function downloadRx(text,name){
 }
 function vtkRx(s){
  const {N,K,snapshot:{t,dx,dy,values}}=s;
- const lines=['# vtk DataFile Version 3.0','FluxLab reacting gas, local angle '+t+' deg, SI, axis 3 down','ASCII','DATASET STRUCTURED_POINTS','DIMENSIONS '+[N+1,N+1,K+1].join(' '),'ORIGIN '+[-N*dx/2,-N*dx/2,0].join(' '),'SPACING '+[dx,dx,dy].join(' '),'CELL_DATA '+N*N*K,'VECTORS velocity_m_s float'];
+ const lines=['# vtk DataFile Version 3.0','FluxLab engine rev '+s.engineRevision+', cylinder '+(s.engineCylinder+1)+', reactive '+t+' deg, SI','ASCII','DATASET STRUCTURED_POINTS','DIMENSIONS '+[N+1,N+1,K+1].join(' '),'ORIGIN '+[-N*dx/2,-N*dx/2,0].join(' '),'SPACING '+[dx,dx,dy].join(' '),'CELL_DATA '+N*N*K,'VECTORS velocity_m_s float'];
  for(let i=0;i<values.length;i+=11)lines.push(values[i]+' '+values[i+1]+' '+values[i+2]);
  ['pressure_Pa','temperature_K','density_kg_m3','Y_fuel','Y_O2','Y_CO2','Y_H2O','fluid_mask'].forEach((key,j)=>{
  lines.push('SCALARS '+key+' float 1','LOOKUP_TABLE default');
@@ -2402,8 +2447,8 @@ function vtkRx(s){
 }
 $('csvRx').onclick=()=>{
  if(!solution?.reactive)return;
- let rows=['angle_deg,pressure_MPa,mean_T_K,max_T_K,heat_J_per_deg,fuel_mg,O2_mg,CO2_mg,H2O_mg,total_mg'];
- solution.stats.forEach((s,t)=>rows.push([t,...s].join(',')));
+ let rows=['engine_revision,cylinder,bore_mm,stroke_mm,rpm,angle_deg,pressure_MPa,mean_T_K,max_T_K,heat_J_per_deg,fuel_mg,O2_mg,CO2_mg,H2O_mg,total_mg'];
+ solution.stats.forEach((s,t)=>rows.push([solution.engineRevision,solution.engineCylinder+1,rig.cfg.bore,rig.cfg.stroke,rig.cfg.rpm,t,...s].join(',')));
  downloadRx(rows.join('\n'),'FluxLab_Cycle_'+(rig.chosen+1)+'.csv')
 };
 $('selectRx').onclick=()=>{changeView(false,true,true,true);if(!solution&&!worker)runLES()};
@@ -2425,7 +2470,7 @@ let lesMode=false,worker=null,solution=null,runId=0;
 $('saveLES').onclick=()=>{
  if(!solution)return;if(solution.reactive)return vtkRx(solution);
  const {N,K,snapshot:{t,dx,dy,values}}=solution;
- const text=['# vtk DataFile Version 3.0','FluxLab LES cylinder '+(rig.chosen+1)+' local angle '+t+' deg, SI, axis 3 down','ASCII','DATASET STRUCTURED_POINTS','DIMENSIONS '+[N+1,N+1,K+1].join(' '),'ORIGIN '+[-N*dx/2,-N*dx/2,0].join(' '),'SPACING '+[dx,dx,dy].join(' '),'CELL_DATA '+N*N*K,'VECTORS velocity_m_s float'];
+ const text=['# vtk DataFile Version 3.0','FluxLab engine rev '+solution.engineRevision+', LES cylinder '+(solution.engineCylinder+1)+', angle '+t+' deg, SI','ASCII','DATASET STRUCTURED_POINTS','DIMENSIONS '+[N+1,N+1,K+1].join(' '),'ORIGIN '+[-N*dx/2,-N*dx/2,0].join(' '),'SPACING '+[dx,dx,dy].join(' '),'CELL_DATA '+N*N*K,'VECTORS velocity_m_s float'];
  for(let i=0;i<values.length;i+=5)text.push(values[i]+' '+values[i+1]+' '+values[i+2]);
  for(let [name,index] of [['vorticity_s_inv',3],['eddy_viscosity_m2_s',4],['fluid_mask',0]]){
  text.push('SCALARS '+name+' float 1','LOOKUP_TABLE default');
@@ -2445,7 +2490,7 @@ function resetLES(){
  $('numbersLES').textContent='';$('showSlice').disabled=true
 }
 function runLES(){
- resetLES();const tag=runId;
+ resetLES();const tag=runId,revision=engineSystem.revision;
  const id=rig.chosen,cfg=rig.cfg,N=+$(chemistryMode?'gridRx':'meshLES').value,K=chemistryMode?3*N/4:2*N/3,cycles=+$('roundsLES').value;
  const bc=range(720).map(t=>rig.table[(t+cfg.phases[id])%720][id]);
  const src=(chemistryMode?reacting3D:solveVolume).toString().replace('function reacting3D','function solveVolume')+'\nonmessage=e=>{try{const result=solveVolume(e.data,p=>postMessage({p}));postMessage({result},[result.data.buffer,result.volume.buffer])}catch(err){postMessage({error:err.message})}}';
@@ -2462,7 +2507,7 @@ function runLES(){
  const {result,p,error}=e.data;
  if(error)return failure(error);
  if(!result){$('progressLES').value=p;$('statusLES').textContent='Цилиндр '+(id+1)+' · цикл '+(1+Math.floor(p*cycles))+' из '+cycles+' · '+Math.floor(100*p)+' %';return}
- solution=result;stopLES();$('saveLES').disabled=false;
+ result.engineRevision=revision;result.engineCylinder=id;solution=result;stopLES();$('saveLES').disabled=false;
  $('saveLES').textContent='Скачать VTK · '+result.snapshot.t+'°';
  if(result.reactive){
  $('csvRx').disabled=false;
@@ -2527,30 +2572,51 @@ $('vortexMode').onclick=()=>changeView(false,true);
  let spinTimer;
  $('spinV').oninput=e=>{const val=+e.target.value;$('spinText').textContent=val+' %';clearTimeout(spinTimer);spinTimer=setTimeout(()=>{spin=val/100;tracks=null;resetLES();paint()},70)};
  $('flowMode').onclick=()=>changeView(true);$('solidMode').onclick=()=>changeView(false);
-$('flowCyl').onchange=e=>{rig.chosen=+e.target.value;resetLES();field=null;paint()};
+$('flowCyl').onchange=e=>{rig.chosen=chosen=engineSystem.selected=+e.target.value;resetLES();field=null;tracks=null;paint()};
 $('fieldMode').onchange=()=>paint();
 $('meshBtn').onclick=()=>{mesh=!mesh;$('meshBtn').classList.toggle('active',mesh);paint()};
 function snapshot(t){playing=false;a=(t+rig.phases[rig.chosen])%720;paint()}
 $('inletShot').onclick=()=>snapshot(100);$('outletShot').onclick=()=>snapshot(620);
-function preset(){
- const n=+$('layoutLab').value;
- $('shaftType').innerHTML=variantsLab[n].map(([t],i)=>'<option value="'+i+'">'+t+'</option>').join('');
- $('shaftType').value='0';
- $('throwLab').min=n===4?60:95;$('throwLab').max=n===4?105:145;
- $('throwLab').value=n===4?77:n===8?130:125;
- $('rpmLab').max=n===4?6000:3000;$('rpmLab').value=n===4?2600:1900;
+function syncEngine(){
+ clearTimeout(recalc);resetLES();field=null;tracks=null;
+ const cfg=engineSystem.cfg,n=cfg.phases.length;
+ if(![...$('layoutLab').options].some(o=>+o.value===n))$('layoutLab').add(new Option(n+' цилиндров',n));
+ $('layoutLab').value=String(n);
+ $('layoutLab').selectedOptions[0].textContent=(n===8?'V8 90°':n===6?'Рядная шестёрка':n===4?'Рядная четвёрка':n+' цилиндров')+' · '+(cfg.ci?'дизель':'бензин');
+ const variants=variantsLab[n]||[['Равномерный',phasesFor(n)]];
+ $('shaftType').innerHTML=variants.map(([name],i)=>'<option value="'+i+'">'+name+'</option>').join('');
+ const shaft=variants.findIndex(([,p])=>p.join()===cfg.phases.join());
+ if(shaft<0){$('shaftType').add(new Option('Из расчёта','custom'));$('shaftType').value='custom'}else $('shaftType').value=String(shaft);
+ for(const [id,value] of [['throwLab',cfg.stroke],['rpmLab',cfg.rpm],['boreLab',cfg.bore],['compressionLab',cfg.compression],['ratioLab',cfg.ratio],['throttleLab',cfg.throttle*100],['doseLab',cfg.load*100]]){
+  const input=$(id);if(input.type==='range'){input.min=Math.min(+input.min,value);input.max=Math.max(+input.max,value)}input.value=String(value);
+ }
+ rig.chosen=Math.min(engineSystem.selected,n-1);chosen=rig.chosen;
  $('flowCyl').innerHTML=range(n).map(i=>'<option value="'+i+'">Цилиндр '+(i+1)+'</option>').join('');
-rig.chosen=0;rig.orbit=defaults();build()
+ Object.assign(rig,{table:engineSystem.table,cfg,phases:cfg.phases,rodRatio:cfg.ratio,diesel:()=>cfg.ci,showFuel:cfg.load>0,r});
+ $('mmLab').textContent=fmt(cfg.stroke)+' мм';$('revLab').textContent=fmt(cfg.rpm)+' об/мин';
+ $('airLab').textContent=fmt(cfg.throttle*100)+' %';$('fuelLab').textContent=fmt(cfg.load*100)+' %';
+ const v=engineSystem.performance;
+ $('systemMetrics').textContent='Рабочий режим 0D · '+fmt(v.power)+' кВт · '+fmt(v.torque)+' Н·м · '+fmt(v.fuelRate,3)+' кг/ч · '+fmt(v.volume,3)+' л';
+ last=0;paint();
+}
+function preset(){
+ const n=+$('layoutLab').value,id=n===8?'67':n===6?'69':'62';
+ engineSystem.phases=null;menu(id);loadVariant();
 }
 function build(){
- const n=+$('layoutLab').value,phases=variantsLab[n][+$('shaftType').value][1];
- const [stroke,rpm,air,dose]=keys.map(k=>+$(k).value),ci=n!==4;
- const cfg={phases,stroke,rpm,throttle:air/100,load:dose/100,ci,bore:n===4?82:n===8?120:110,compression:n===4?10.9:n===8?16.5:15.1,ratio:2*(n===4?138:226)/stroke};
- resetLES();const table=gasCycle(cfg);field=null;tracks=null;
- Object.assign(rig,{table,cfg,phases,rodRatio:cfg.ratio,diesel:()=>ci,showFuel:dose>0,r:{d_C49:cfg.bore,d_C50:stroke,d_C9:cfg.compression,d_C10:n}});
- $('mmLab').textContent=stroke+' мм';$('revLab').textContent=rpm+' об/мин';$('airLab').textContent=air+' %';$('fuelLab').textContent=dose+' %';
- last=0;paint()
+ clearTimeout(recalc);recalc=0;
+ const before={throttle:engineSystem.throttle,load:engineSystem.load,ratio:engineSystem.ratio,phases:engineSystem.phases};
+ const values=['throwLab','rpmLab','boreLab','compressionLab','ratioLab'].map(id=>Number($(id).value));
+ if(values.some(v=>!Number.isFinite(v)||v<=0)||values[3]<=1||values[4]<2||values[4]>10){syncEngine();$('engineStatus').textContent='Проверьте размеры, степень сжатия (>1) и шатун / радиус (2–10).';return}
+ const old=Object.fromEntries([50,8,49,9].map(k=>[k,$('i'+k).value]));
+ [50,8,49,9].forEach((k,i)=>$('i'+k).value=String(values[i]));
+ Object.assign(engineSystem,{ratio:values[4],throttle:+$('throttleLab').value/100,load:+$('doseLab').value/100});
+ const n=r.d_C10,shaft=$('shaftType').value;
+ if(shaft!=='custom')engineSystem.phases=(variantsLab[n]||[['Равномерный',phasesFor(n)]])[+shaft][1];
+ const revision=engineSystem.revision;update();
+ if(revision===engineSystem.revision){Object.assign(engineSystem,before);for(const k in old)$('i'+k).value=old[k];syncEngine()}
 }
+engineSystem.listener=syncEngine;
 function paint(){
  $('flowCyl').value=String(rig.chosen);
  if(isFlow){
@@ -2602,13 +2668,13 @@ el.onpointerdown=e=>{
  const camera=whirl?cam:rig.orbit;el.setPointerCapture(e.pointerId);held=[e.clientX,e.clientY,camera.yaw,camera.pitch]};
 el.onpointermove=e=>{if(!held)return;const camera=whirl?cam:rig.orbit;camera.yaw=held[2]+(e.clientX-held[0])*.009;camera.pitch=Math.max(-1.54,Math.min(1.54,held[3]+(e.clientY-held[1])*.009));paint()};
 el.onpointerup=e=>{if(held&&Math.hypot(e.clientX-held[0],e.clientY-held[1])<5){
- const b=el.getBoundingClientRect(),i=el.pickPart((e.clientX-b.left)*el.width/b.width,(e.clientY-b.top)*el.height/b.height);if(i>=0){rig.chosen=i;resetLES();field=null;paint()}}
+ const b=el.getBoundingClientRect(),i=el.pickPart((e.clientX-b.left)*el.width/b.width,(e.clientY-b.top)*el.height/b.height);if(i>=0){rig.chosen=chosen=engineSystem.selected=i;resetLES();field=null;tracks=null;paint()}}
  held=null};
 el.onpointercancel=el.onlostpointercapture=()=>held=null;
 el.onwheel=e=>{if(isFlow)return;e.preventDefault();const camera=whirl?cam:rig.orbit;camera.zoom=Math.min(3,Math.max(.45,camera.zoom*Math.exp(-e.deltaY*.001)));paint()};
-$('leaveLab').onclick=()=>{if(worker)resetLES();document.body.classList.remove('labOn');cancelAnimationFrame(raf);if(tab===5)draw();window.scrollTo(0,0)};
-$('enterLab').onclick=()=>{document.body.classList.add('labOn');cancelAnimationFrame(motorFrame);cancelAnimationFrame(raf);last=0;raf=requestAnimationFrame(tick);window.scrollTo(0,0)};
-preset();$('glassLab').onclick();raf=requestAnimationFrame(tick)
+$('leaveLab').onclick=()=>{if(recalc)build();angle=a;if(worker)resetLES();document.body.classList.remove('labOn');cancelAnimationFrame(raf);draw();window.scrollTo(0,0)};
+$('enterLab').onclick=()=>{if($('panel').hidden){update();if($('panel').hidden)return}rig.chosen=chosen=engineSystem.selected;a=angle;paint();document.body.classList.add('labOn');cancelAnimationFrame(motorFrame);cancelAnimationFrame(raf);last=0;raf=requestAnimationFrame(tick);window.scrollTo(0,0)};
+syncEngine();$('glassLab').onclick();raf=requestAnimationFrame(tick)
 }
 
 startBench();
